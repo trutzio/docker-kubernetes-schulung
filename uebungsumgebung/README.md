@@ -10,10 +10,64 @@ Fallback, falls die vom Schulungsanbieter bereitgestellten Windows-VMs nicht nut
 
 ## Voraussetzungen
 
-1. OpenTofu ist installiert (`tofu version`).
-2. Das Hetzner-Cloud-API-Token steht in der Umgebungsvariable `HCLOUD_TOKEN`.
-3. Im Hetzner-Projekt ist ein SSH-Key mit dem Namen `schulung` hinterlegt.
-4. Das passende Schlüsselpaar liegt hier im Ordner als `schulung` (privat) und `schulung.pub`. Beide Dateien stehen in der `.gitignore` und werden nie committet.
+1. OpenTofu ist installiert (`tofu version`), siehe [OpenTofu installieren](#opentofu-installieren).
+2. Das Hetzner-Cloud-API-Token steht in der Umgebungsvariable `HCLOUD_TOKEN` (Linux: `export HCLOUD_TOKEN=...`, Windows PowerShell: `$env:HCLOUD_TOKEN = "..."`).
+3. Das Schulungs-Schlüsselpaar liegt hier im Ordner als `schulung` (privat) und `schulung.pub`. Beide Dateien stehen in der `.gitignore` und werden nie committet. Erzeugen: siehe [Schulungs-Schlüssel erzeugen](#schulungs-schlüssel-erzeugen).
+4. Im Hetzner-Projekt ist der öffentliche Schlüssel als SSH-Key mit dem Namen `schulung` hinterlegt.
+
+## OpenTofu installieren
+
+### Windows
+
+In der PowerShell:
+
+```powershell
+winget install --exact --id=OpenTofu.Tofu
+```
+
+Danach ein neues PowerShell-Fenster öffnen und mit `tofu version` prüfen.
+
+### Linux (Debian 13)
+
+Mit dem offiziellen Installationsskript als Debian-Paket, wie in Kapitel 22 ([01-opentofu-installieren.sh](../tag-3-kubernetes-betrieb/22-opentofu/01-opentofu-installieren.sh)):
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o install-opentofu.sh
+chmod +x install-opentofu.sh
+./install-opentofu.sh --install-method deb
+rm install-opentofu.sh
+tofu version
+```
+
+## Schulungs-Schlüssel erzeugen
+
+Ein Ed25519-Schlüsselpaar ohne Passphrase, damit OpenTofu und die Teilnehmenden sich ohne Rückfrage anmelden können. Der Befehl ist unter Windows (PowerShell, OpenSSH-Client ist ab Windows 10 dabei) und Linux derselbe, ausgeführt in diesem Ordner `uebungsumgebung`:
+
+```sh
+ssh-keygen -t ed25519 -C schulung -f schulung
+```
+
+Die Frage nach der Passphrase zweimal mit Enter bestätigen. Es entstehen `schulung` (privater Schlüssel) und `schulung.pub` (öffentlicher Schlüssel).
+
+Den öffentlichen Schlüssel im Hetzner-Projekt hinterlegen, entweder in der Hetzner Console unter *Sicherheit → SSH-Keys → SSH-Key hinzufügen* (Inhalt von `schulung.pub` einfügen, Name `schulung`) oder mit der `hcloud`-CLI:
+
+```sh
+hcloud ssh-key create --name schulung --public-key-from-file schulung.pub
+```
+
+Der Name muss genau `schulung` lauten, denn `schulungs-vms/main.tf` sucht den Key unter diesem Namen.
+
+Den privaten Schlüssel `schulung` bekommen die Teilnehmenden zum Anmelden. SSH verweigert einen privaten Schlüssel, auf den andere Benutzer zugreifen dürfen; deshalb die Rechte einschränken:
+
+```sh
+# Linux
+chmod 600 schulung
+```
+
+```powershell
+# Windows (PowerShell)
+icacls schulung /inheritance:r /grant:r "$($env:USERNAME):R"
+```
 
 ## Installation
 
