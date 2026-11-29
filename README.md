@@ -11,6 +11,7 @@ Referenzumgebung ist Debian 13 („Trixie"), unter Windows in WSL 2 (Einrichtung
 | [tag-3-kubernetes-betrieb](tag-3-kubernetes-betrieb/README.md) | Skripte zu allen Walkthroughs und Lösungen, Helm-Chart, Manifeste für Flux, cert-manager und External Secrets, OpenTofu-Code |
 | [folien](folien/README.md) | Foliensammlung zum Workshop (Slidev), fertig als [PDF](folien/docker-kubernetes-folien.pdf) |
 | [skript](skript/README.md) | Das komplette Kursskript als A4-PDF im trutz.io Design: [Druckfassung](skript/docker-kubernetes-skript.pdf), [Bildschirmfassung](skript/docker-kubernetes-skript-bildschirm.pdf) |
+| [uebungsumgebung](uebungsumgebung/README.md) | OpenTofu-Code für Debian-13-Übungs-VMs in der Hetzner Cloud (Fallback zu den VMs des Schulungsanbieters) |
 
 Die Ordner sind nach Kapiteln nummeriert, in der Reihenfolge des Kurses.
 

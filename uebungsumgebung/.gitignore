@@ -1,0 +1,16 @@
+# Schulungs-Schlüssel: nur lokal, niemals committen
+/schulung
+/schulung.pub
+*.pem
+*.key
+id_*
+
+# OpenTofu: Provider, Lock-Datei, State (enthält IPs und Server-Daten)
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+*.tfvars
+*.tfvars.json
