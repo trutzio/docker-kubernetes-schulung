@@ -1,8 +1,17 @@
-<!-- Fußzeile im unteren Rand: Seitenzahl links, Chip-Icon rechts. -->
+<!--
+  Fußzeile im unteren Rand: Kapitel links (aus dem Folienkopf, `kapitel: 3 · Docker Container`),
+  Seitenzahl und Chip-Icon rechts.
+-->
+<script setup>
+import { useSlideContext } from '@slidev/client'
+
+const { $page, $frontmatter } = useSlideContext()
+</script>
+
 <template>
   <div class="fusszeile">
-    <span class="seite">{{ $page }}</span>
-    <img class="icon" src="/logo.svg" alt="" />
+    <span>{{ $frontmatter.kapitel ? `Kapitel ${$frontmatter.kapitel}` : '' }}</span>
+    <span class="rechts">{{ $page }}<img class="icon" src="/logo.svg" alt="" /></span>
   </div>
 </template>
 
@@ -19,6 +28,11 @@
   font-size: 16px;
   line-height: 24px;
   color: var(--text-secondary);
+}
+.rechts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .icon {
   height: 24px;

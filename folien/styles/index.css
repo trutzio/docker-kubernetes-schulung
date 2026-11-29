@@ -188,6 +188,28 @@ html, body, #app {
   stroke-width: 2;
 }
 
+.diagramm .box-warn {
+  fill: var(--surface);
+  stroke: var(--accent-amber);
+  stroke-width: 2;
+}
+
+.diagramm .warn {
+  fill: var(--accent-amber);
+  font-size: 18px;
+}
+
+.diagramm .pfeil-betont .pfeil { stroke: var(--text-primary); }
+.diagramm .pfeil-betont .pfeil-spitze { fill: var(--text-primary); }
+.diagramm .pfeil-warn .pfeil { stroke: var(--accent-amber); }
+.diagramm .pfeil-warn .pfeil-spitze { fill: var(--accent-amber); }
+
+.diagramm .gross {
+  fill: var(--text-primary);
+  font-size: 34px;
+  font-weight: 600;
+}
+
 .diagramm .flaeche {
   fill: none;
   stroke: var(--border);
