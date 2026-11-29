@@ -190,6 +190,34 @@ Wo liegt was. Das Repository nach dem Workshop gerne klonen und behalten.
 -->
 
 ---
+
+## Eure Arbeitsumgebung: Debian 13 in WSL
+
+<Diagramm>
+<Rahmen :x="0" :y="0" :w="1056" :h="400" titel="Windows" />
+<Box :x="24" :y="176" :w="240" :h="120" code="localhost:8080" titel="Browser" />
+<g v-click="1">
+<Rahmen :x="312" :y="56" :w="720" :h="320" titel="WSL 2 · echter Linux-Kernel" code="wsl --install -d Debian" />
+</g>
+<g v-click="2">
+<Rahmen :x="336" :y="112" :w="672" :h="240" titel="Debian 13 „Trixie“" code="systemd" />
+<Box :x="696" :y="176" :w="288" :h="120" code="dockerd · containerd" titel="Docker Engine" unter="docker.io oder docker-ce" art="betont" />
+</g>
+<g v-click="3">
+<Box :x="360" :y="176" :w="288" :h="120" code="petclinic" titel="Container" />
+<Pfeil :x1="694" :y1="236" :x2="650" :y2="236" />
+<Pfeil :x1="266" :y1="236" :x2="358" :y2="236" />
+</g>
+<g v-click="4">
+<text x="0" y="448" class="label-klein">Kein Docker Desktop nötig · Repository ins Linux-Home klonen, nicht unter /mnt/c</text>
+</g>
+</Diagramm>
+
+<!--
+Wir arbeiten unter Windows, aber die Befehle des Kurses sind Linux. [klick] WSL 2 bringt einen echten Linux-Kernel in einer leichten VM mit, eingeschaltet mit wsl --install. [klick] Darin Debian 13 Trixie, unsere Referenzumgebung, mit systemd, das braucht k3s an Tag 2. Docker installieren wir im Installations-Kapitel selbst in Debian, docker.io oder docker-ce. [klick] Die Container laufen in Debian, und der Windows-Browser erreicht sie trotzdem unter localhost, WSL leitet weiter. [klick] Docker Desktop brauchen wir dafür nicht; ist es installiert, die WSL-Integration für Debian ausschalten. Die Einrichtung Schritt für Schritt steht auf der Tag-1-Seite im Skript und in tag-1-docker/00-wsl-debian.
+-->
+
+---
 layout: tag
 tag: 1
 ---

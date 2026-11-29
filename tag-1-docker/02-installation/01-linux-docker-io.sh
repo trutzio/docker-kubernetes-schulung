@@ -3,6 +3,12 @@
 # Alternative mit aktueller Engine: 02-linux-docker-ce.sh (nur einen der beiden Wege ausführen)
 set -euxo pipefail
 
+# Deinstallieren (nur bei Bedarf, nicht Teil dieses Skripts):
+#   sudo apt remove docker.io docker-cli docker-buildx docker-compose containerd runc
+#   sudo apt autoremove
+# purge statt remove entfernt auch /etc/docker. Images, Container und Volumes
+# bleiben erhalten, ganz weg erst mit: sudo rm -rf /var/lib/docker /var/lib/containerd
+
 # Client docker, die Daemons dockerd und containerd sowie die Plugins buildx und compose installieren
 sudo apt update
 sudo apt install -y docker.io docker-buildx docker-compose

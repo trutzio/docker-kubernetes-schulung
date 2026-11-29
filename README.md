@@ -2,7 +2,7 @@
 
 Skripte und Quelltext-Dateien zum 3-Tage-Kurs „Docker und Kubernetes Grundlagen". Alles, was im Kurs als Datei angelegt oder als Befehl ausgeführt wird, liegt hier fertig vor, damit nichts aus dem Kursskript abgetippt oder kopiert werden muss.
 
-Referenzumgebung ist Debian 13 („Trixie").
+Referenzumgebung ist Debian 13 („Trixie"), unter Windows in WSL 2 (Einrichtung: [tag-1-docker/00-wsl-debian](tag-1-docker/00-wsl-debian/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
@@ -22,7 +22,7 @@ Die Befehle verwenden dieselben festen Namen wie die Skripte (zum Beispiel Conta
 
 | Tag | Kapitel mit `befehle.txt` |
 | --- | --- |
-| Tag 1 Docker | 2 bis 8 |
+| Tag 1 Docker | Vorbereitung (`00-wsl-debian`, Debian 13 in WSL), 2 bis 8 |
 | Tag 2 Kubernetes Grundlagen | 10 bis 17 |
 | Tag 3 Kubernetes Betrieb | 18 bis 22 |
 

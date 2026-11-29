@@ -23,6 +23,13 @@ sudo docker version
 sudo usermod -aG docker $USER
 docker version
 
+# Deinstallieren (nur bei Bedarf, zum Beispiel vor dem Wechsel zu docker-ce):
+# sudo apt remove docker.io docker-cli docker-buildx docker-compose containerd runc
+# sudo apt autoremove
+# Mit purge statt remove verschwindet auch die Konfiguration unter /etc/docker.
+# Images, Container und Volumes bleiben erhalten, ganz weg erst mit:
+# sudo rm -rf /var/lib/docker /var/lib/containerd
+
 
 # === Vergleich: docker.io oder docker-ce auf Debian, Einrichtung von docker-ce ===
 
@@ -51,6 +58,15 @@ sudo docker version
 # Den eigenen User in die Gruppe docker aufnehmen, danach ab- und wieder anmelden
 sudo usermod -aG docker $USER
 docker version
+
+# Deinstallieren (nur bei Bedarf, zum Beispiel vor dem Wechsel zurück zu docker.io):
+# sudo apt remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras
+# sudo apt autoremove
+# Mit purge statt remove verschwindet auch die Konfiguration unter /etc/docker.
+# Das Docker-Repository als Paketquelle wieder entfernen:
+# sudo rm /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
+# Images, Container und Volumes bleiben erhalten, ganz weg erst mit:
+# sudo rm -rf /var/lib/docker /var/lib/containerd
 
 # Aufgabe 2.1: Lösung am Ende der Datei
 

@@ -6,6 +6,11 @@
 set -euo pipefail
 hier="$(cd "$(dirname "$0")" && pwd)"
 
+if ! command -v java > /dev/null; then
+  echo "Java fehlt. Auf Debian 13 installieren mit: sudo apt install default-jdk" >&2
+  exit 1
+fi
+
 # Der Compose-Stack belegt Port 8080, den die native App gleich braucht
 (cd "$hier/petclinic-stack" && set -x && docker compose down)
 
@@ -21,7 +26,7 @@ docker compose up postgres -d
 # Spring-Profil setzen (PowerShell: $env:SPRING_PROFILES_ACTIVE="postgres")
 export SPRING_PROFILES_ACTIVE=postgres
 
-# Mindestens Java 17
+# Mindestens Java 17 (Debian 13: sudo apt install default-jdk bringt OpenJDK 21)
 java -version
 
 # Petclinic nativ starten, verbunden mit der Datenbank im Container: http://localhost:8080

@@ -4,6 +4,14 @@
 # Alternative aus den Debian-Quellen: 01-linux-docker-io.sh (nur einen der beiden Wege ausführen)
 set -euo pipefail
 
+# Deinstallieren (nur bei Bedarf, nicht Teil dieses Skripts):
+#   sudo apt remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin \
+#     docker-compose-plugin docker-ce-rootless-extras
+#   sudo apt autoremove
+#   sudo rm /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
+# purge statt remove entfernt auch /etc/docker. Images, Container und Volumes
+# bleiben erhalten, ganz weg erst mit: sudo rm -rf /var/lib/docker /var/lib/containerd
+
 . /etc/os-release
 if [[ "$ID" != debian ]]; then
   echo "Dieses Skript ist für Debian gedacht (gefunden: $ID)." >&2
