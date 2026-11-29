@@ -47,24 +47,39 @@ Das schreibt `docker-kubernetes-folien.pdf` mit dem Endzustand jeder Folie. Mit 
 
 ## Folien schreiben
 
-Eine neue Folie ist ein Abschnitt in `slides.md`:
+Eine neue Folie ist ein Abschnitt in `slides.md`. Erklärfolien zu einem Kapitel tragen das Kapitel im Kopf, es erscheint dann unten links in der Fußzeile:
 
 ```markdown
 ---
+kapitel: 5 · Docker Image
+---
 
-## Titel der Folie
+## Die Aussage der Folie als Überschrift
 
-<p v-click>erscheint beim ersten Klick</p>
+<Diagramm>
+<Box :x="0" :y="168" :w="240" :h="120" code="petclinic:local" titel="Image" />
+<g v-click="1">
+<Pfeil :x1="242" :y1="228" :x2="398" :y2="228" text="push" mono />
+<Box :x="400" :y="168" :w="240" :h="120" titel="Registry" art="betont" />
+</g>
+</Diagramm>
 
 <!--
-Notizen für die Referentenansicht.
+Notizen für die Referentenansicht. [klick] markiert, wo der nächste Klick kommt.
 -->
 ```
 
-1. **Schrittweiser Aufbau:** `v-click` an einem Element blendet es beim nächsten Klick ein, `v-click="2"` beim zweiten. Das funktioniert auch an Teilen einer Grafik (siehe `components/`). Bewusst sparsam: kein Fliegen, kein Drehen, nur weiches Auftauchen.
-2. **Layouts:** über `layout:` im Kopf einer Folie. Es gibt `cover` (Titel), `section` (Trenner zwischen den Tagen), `center` (eine zentrierte Aussage) und ohne Angabe die Standardfolie.
-3. **Grafiken:** liegen als Vue-Komponenten mit SVG unter `components/` und werden mit ihrem Namen eingebunden, zum Beispiel `<DockerRunKette />`. Eine neue Grafik am besten nach dem Muster einer bestehenden anlegen. Mermaid-Diagramme (` ```mermaid `) gehen ebenfalls, lassen sich aber nicht schrittweise aufbauen.
-4. **Notizen:** der letzte HTML-Kommentar einer Folie erscheint in der Referentenansicht.
+1. **Grafiken aus Bausteinen:** `<Diagramm>` ist die Leinwand, 1056 Einheiten breit (die Inhaltsbreite der Folie) und standardmäßig 480 hoch (`h="420"` ändert das). Darin:
+    - `<Box>` ein Kasten mit bis zu drei Zeilen: `code` (Mono, grün), `titel`, `unter` (klein, mehrere Zeilen mit `|` trennen); `art="betont"` für den grünen Rand, `art="warn"` für Amber, `links` für linksbündigen Text
+    - `<Pfeil>` von `x1, y1` nach `x2, y2`; `bogen` für eine weiche S-Kurve, `gestrichelt`, `beide` für zwei Spitzen, `text` als Beschriftung (`mono` macht daraus einen Befehl), verschiebbar mit `tx`/`ty`
+    - `<Rahmen>` ein gestrichelter Bereich mit `titel` oben links und `code` oben rechts; `voll` für eine Fläche
+    - dazu normale SVG-Elemente wie `<text class="label-klein">`
+2. **Schrittweiser Aufbau:** `v-click="1"` an einer Gruppe `<g>` blendet sie beim ersten Klick ein, `v-click="2"` beim zweiten. `v-click-hide="2"` blendet etwas beim zweiten Klick aus, `v-click="[1, 2]"` zeigt es nur zwischen erstem und zweitem Klick. So lässt sich ein Pod „löschen" und durch einen neuen ersetzen. Bewusst sparsam: kein Fliegen, kein Drehen, nur weiches Auftauchen.
+3. **Layouts:** über `layout:` im Kopf einer Folie. Es gibt `cover` (Titel), `section` (Trenner zwischen den Tagen), `center` (eine zentrierte Aussage) und ohne Angabe die Standardfolie.
+4. **Größere Grafiken** können auch eine eigene Komponente unter `components/` sein, zum Beispiel `<DockerRunKette />`. Mermaid-Diagramme (` ```mermaid `) gehen ebenfalls, lassen sich aber nicht schrittweise aufbauen.
+5. **Notizen:** der letzte HTML-Kommentar einer Folie erscheint in der Referentenansicht.
+
+Die Inhalte der Erklärfolien stammen aus den Konzept-Abschnitten des Kursskripts (Longform im Obsidian-Vault): pro Kapitel zwei bis vier Folien mit den wichtigsten Gedanken als Bild, keine Kopie des Textes.
 
 ## Design
 
@@ -74,11 +89,8 @@ Das Aussehen folgt dem trutz.io Design 2.0 (Repository `trutzio/trutzio`, `src/d
 | --- | --- |
 | `styles/` | Farben, Schriften, Typografie-Skala, Grid (1280 × 720, Rand 112 / 60) |
 | `layouts/` | die Folien-Layouts |
-| `components/` | Fußzeile und die Grafiken |
+| `components/` | Fußzeile, Grafik-Bausteine (`Diagramm`, `Box`, `Pfeil`, `Rahmen`) und größere Grafiken |
 | `public/` | Logo, Chip-Icon und die Schriften Space Grotesk und Space Mono |
 
 Die Design-Regeln in Kurzform: Grün gehört zur Mono-Schrift (Befehle, Namen, Code), Fließtext ist nie grün. Ein Retro-Element pro Folie. Grün ist der Akzent, Amber nur für Warnungen.
 
-## Platzhalter
-
-Die Zeiten auf der Folie „So arbeiten wir" stehen in eckigen Klammern und werden vor jedem Workshop an die Absprache angepasst.
