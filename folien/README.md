@@ -75,9 +75,10 @@ Notizen für die Referentenansicht. [klick] markiert, wo der nächste Klick komm
     - `<Rahmen>` ein gestrichelter Bereich mit `titel` oben links und `code` oben rechts; `voll` für eine Fläche
     - dazu normale SVG-Elemente wie `<text class="label-klein">`
 2. **Schrittweiser Aufbau:** `v-click="1"` an einer Gruppe `<g>` blendet sie beim ersten Klick ein, `v-click="2"` beim zweiten. `v-click-hide="2"` blendet etwas beim zweiten Klick aus, `v-click="[1, 2]"` zeigt es nur zwischen erstem und zweitem Klick. So lässt sich ein Pod „löschen" und durch einen neuen ersetzen. Bewusst sparsam: kein Fliegen, kein Drehen, nur weiches Auftauchen.
-3. **Layouts:** über `layout:` im Kopf einer Folie. Es gibt `cover` (Titel), `section` (Trenner zwischen den Tagen), `center` (eine zentrierte Aussage) und ohne Angabe die Standardfolie.
-4. **Größere Grafiken** können auch eine eigene Komponente unter `components/` sein, zum Beispiel `<DockerRunKette />`. Mermaid-Diagramme (` ```mermaid `) gehen ebenfalls, lassen sich aber nicht schrittweise aufbauen.
-5. **Notizen:** der letzte HTML-Kommentar einer Folie erscheint in der Referentenansicht.
+3. **Layouts:** über `layout:` im Kopf einer Folie. Es gibt `cover` (Titel), `tag` (Übersicht eines Kurstags mit allen Kapiteln, Kopf `tag: 1`), `lektion` (Übersicht eines Kapitels mit Fortschrittsleiste im Tag, Kopf `kapitel: 5 · Docker Image`, sonst kein Inhalt nötig), `section` (freier Trenner), `center` (eine zentrierte Aussage) und ohne Angabe die Standardfolie. Titel und Kerngedanke der Tage und Kapitel stehen in `components/kurs.js`.
+4. **Gliederung:** Tag-Übersicht, dann je Kapitel eine Lektions-Übersicht und danach die Erklärfolien des Kapitels. So sieht man im Foliensatz immer, wo man gerade ist.
+5. **Größere Grafiken** können auch eine eigene Komponente unter `components/` sein, zum Beispiel `<DockerRunKette />`. Mermaid-Diagramme (` ```mermaid `) gehen ebenfalls, lassen sich aber nicht schrittweise aufbauen.
+6. **Notizen:** der letzte HTML-Kommentar einer Folie erscheint in der Referentenansicht.
 
 Die Inhalte der Erklärfolien stammen aus den Konzept-Abschnitten des Kursskripts (Longform im Obsidian-Vault): pro Kapitel zwei bis vier Folien mit den wichtigsten Gedanken als Bild, keine Kopie des Textes.
 
