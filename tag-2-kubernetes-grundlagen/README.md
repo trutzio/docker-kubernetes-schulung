@@ -12,6 +12,7 @@ So unterscheiden sich die Skripte vom Kapiteltext:
 2. Wo das Kapitel einen Pod-Namen verlangt (`[pod name]`), sucht das Skript sich selbst einen aus.
 3. Schritte, die laut Kapitel fehlschlagen sollen, laufen trotzdem durch; der Kommentar davor sagt, welcher Fehler erwartet wird.
 4. Wo das Kapitel eine Datei schrittweise ändert, liegt pro Kapitel der Stand am Kapitelende im Ordner `petclinic-k8s`.
+5. Wo das Kapitel zuschauen lässt (`kubectl get pods -w`, `kubectl logs -f`), warten die Skripte mit `kubectl wait`, `kubectl rollout status` oder einer kurzen Schleife, bis der erwartete Zustand erreicht ist.
 
 ## Quelltext-Dateien zum Kopieren
 

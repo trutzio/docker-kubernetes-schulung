@@ -94,7 +94,7 @@ ein_pod() {
 }
 
 # Wartet, bis Spring Boot in allen Petclinic-Pods fertig gestartet ist.
-# (Kubernetes hält einen Pod schon für bereit, sobald der Prozess läuft; das beheben Probes an Tag 3.)
+# (Kubernetes hält einen Pod schon für bereit, sobald der Prozess läuft; das beheben die Probes im Kapitel Probes und Ressourcen.)
 warte_auf_petclinic() {
   local pod
   kubectl rollout status deployment/petclinic > /dev/null
