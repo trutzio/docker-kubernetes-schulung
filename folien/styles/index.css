@@ -1,0 +1,245 @@
+/*
+  trutz.io Design 2.0 als Slidev-Theme (Modus „Screen Dark").
+  Quelle der Werte: trutzio/trutzio, src/design/design-2.0-regeln.md
+
+  Leinwand 1280 × 720. Grid nach der Formel aus den Design-Regeln:
+  Inhalt 1056 × 600 (88 × 50 Basiseinheiten à 12 px), Rand 112 / 60.
+
+  Die fünf Regeln, kurz:
+  R1 Grün gehört zur Mono-Schrift (kein grünes Grotesk, kein weißes Mono)
+  R2 Gutter 24 px, Mono ≤ 15 %, Grün ≤ 10 % der Fläche
+  R3 ein Retro-Element pro Folie: Cursor oder $-Prompt oder Fenster-Chrome
+  R4 Print immer hell (betrifft diese Bildschirm-Folien nicht)
+  R5 ein Akzent dominiert: Grün ist Standard, Amber nur als Hinweis
+*/
+
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/SpaceGrotesk-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/SpaceGrotesk-Medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/SpaceGrotesk-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/SpaceGrotesk-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Space Mono"; src: url("/fonts/SpaceMono-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Space Mono"; src: url("/fonts/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; }
+
+:root {
+  --bg-base: #0B0F0D;
+  --surface: #1B231D;
+  --border: #233029;
+  --text-primary: #E8F0EA;
+  --text-secondary: #8A9A8E;
+  --accent-green: #3DFF7E;
+  --accent-amber: #FFB454;
+
+  --unit: 12px;
+  --gutter: 24px;
+  --rand-x: 112px;
+  --rand-y: 60px;
+
+  --font-sans: "Space Grotesk", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --slidev-theme-primary: var(--accent-green);
+  --slidev-code-background: var(--surface);
+  --slidev-code-foreground: var(--text-primary);
+  --slidev-code-font-family: var(--font-mono);
+  --slidev-code-font-size: 20px;
+  --slidev-code-line-height: 36px;
+  --slidev-code-padding: 24px;
+  --slidev-code-radius: 8px;
+}
+
+html, body, #app {
+  background: var(--bg-base);
+}
+
+.slidev-layout {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 36px;
+  font-weight: 400;
+  padding: var(--rand-y) var(--rand-x);
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Typografie: Skala aus den Design-Regeln, für die Leinwand eine Stufe größer.
+   Fließtext auf Folien nutzt die H3-Größe (26/36), damit er auch hinten im Raum lesbar ist. */
+.slidev-layout h1 {
+  font-size: 68px;
+  line-height: 72px;
+  font-weight: 700;
+  margin: 0 0 var(--gutter);
+  letter-spacing: -0.01em;
+}
+
+.slidev-layout h2 {
+  font-size: 42px;
+  line-height: 48px;
+  font-weight: 600;
+  margin: 0 0 36px;
+}
+
+.slidev-layout h3 {
+  font-size: 26px;
+  line-height: 36px;
+  font-weight: 500;
+  margin: 0 0 var(--unit);
+}
+
+.slidev-layout p {
+  margin: 0 0 var(--gutter);
+}
+
+.slidev-layout ul,
+.slidev-layout ol {
+  margin: 0 0 var(--gutter);
+  padding-left: 36px;
+}
+
+.slidev-layout li {
+  margin: 0 0 var(--unit);
+}
+
+.slidev-layout li::marker {
+  color: var(--text-secondary);
+}
+
+.slidev-layout strong {
+  font-weight: 600;
+}
+
+.slidev-layout a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* R1: Mono ist immer grün. Inline-Code bekommt keine Fläche, nur die Schrift. */
+.slidev-layout code,
+.mono {
+  font-family: var(--font-mono);
+  color: var(--accent-green);
+  font-size: 0.85em;
+}
+
+.slidev-layout :not(pre) > code {
+  background: none;
+  padding: 0;
+}
+
+.slidev-layout pre code {
+  font-size: inherit;
+}
+
+.slidev-layout .slidev-code {
+  border: 1px solid var(--border);
+}
+
+/* Hilfsklassen für Folien-Inhalte */
+.sekundaer { color: var(--text-secondary); }
+.hinweis { color: var(--accent-amber); }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  color: var(--accent-green);
+  font-size: 20px;
+  line-height: 24px;
+  margin: 0 0 var(--gutter);
+}
+
+.karte {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--gutter);
+}
+
+.raster {
+  display: grid;
+  gap: var(--gutter);
+}
+
+/* Schrittweises Einblenden: nur weiches Auftauchen, keine Bewegung. */
+.slidev-vclick-target {
+  transition: opacity 200ms ease;
+}
+
+.slidev-vclick-hidden {
+  opacity: 0 !important;
+}
+
+/* Diagramme (SVG-Komponenten unter components/) */
+.diagramm {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--font-sans);
+}
+
+.diagramm .box {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.diagramm .box-betont {
+  fill: var(--surface);
+  stroke: var(--accent-green);
+  stroke-width: 2;
+}
+
+.diagramm .box-warn {
+  fill: var(--surface);
+  stroke: var(--accent-amber);
+  stroke-width: 2;
+}
+
+.diagramm .warn {
+  fill: var(--accent-amber);
+  font-size: 18px;
+}
+
+.diagramm .pfeil-betont .pfeil { stroke: var(--text-primary); }
+.diagramm .pfeil-betont .pfeil-spitze { fill: var(--text-primary); }
+.diagramm .pfeil-warn .pfeil { stroke: var(--accent-amber); }
+.diagramm .pfeil-warn .pfeil-spitze { fill: var(--accent-amber); }
+
+.diagramm .gross {
+  fill: var(--text-primary);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.diagramm .flaeche {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+}
+
+.diagramm .label {
+  fill: var(--text-primary);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.diagramm .label-klein {
+  fill: var(--text-secondary);
+  font-size: 18px;
+}
+
+.diagramm .code {
+  fill: var(--accent-green);
+  font-family: var(--font-mono);
+  font-size: 20px;
+}
+
+.diagramm .pfeil {
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  fill: none;
+}
+
+.diagramm .pfeil-spitze {
+  fill: var(--text-secondary);
+}
