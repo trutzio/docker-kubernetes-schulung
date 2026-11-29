@@ -10,7 +10,7 @@ const { $page, $frontmatter } = useSlideContext()
 
 <template>
   <div class="fusszeile">
-    <span>{{ $frontmatter.kapitel ? `Kapitel ${$frontmatter.kapitel}` : '' }}</span>
+    <span>{{ $frontmatter.kapitel ? `Kapitel ${$frontmatter.kapitel}` : $frontmatter.tag ? `Tag ${$frontmatter.tag}` : '' }}</span>
     <span class="rechts">{{ $page }}<img class="icon" src="/logo.svg" alt="" /></span>
   </div>
 </template>

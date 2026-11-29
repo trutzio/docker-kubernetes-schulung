@@ -190,14 +190,18 @@ Wo liegt was. Das Repository nach dem Workshop gerne klonen und behalten.
 -->
 
 ---
-layout: section
+layout: tag
+tag: 1
 ---
 
-<p class="eyebrow">tag 1</p>
+<!--
+Überblick über Tag 1: wo wir hinwollen und welche Kapitel uns dahin bringen.
+-->
 
-# Docker
-
-Petclinic läuft lokal, aus einem eigenen Image, mit Datenbank, Netzwerk und Volume
+---
+layout: lektion
+kapitel: 1 · Docker Architektur
+---
 
 ---
 kapitel: 1 · Docker Architektur
@@ -269,6 +273,11 @@ Das Image ist die Vorlage: Schichten, unveränderlich, auf jedem Rechner gleich.
 -->
 
 ---
+layout: lektion
+kapitel: 2 · Docker Installation
+---
+
+---
 kapitel: 2 · Docker Installation
 ---
 
@@ -321,6 +330,11 @@ kapitel: 2 · Docker Installation
 <!--
 Auf dem Host listet ps den nginx-Prozess ganz normal, mit einer hohen PID. [klick] Im Container sieht derselbe Prozess sich selbst als PID 1, dank PID-Namespace. [klick] Es ist derselbe Prozess, nur aus zwei Blickwinkeln. Kein Gast-Betriebssystem weit und breit.
 -->
+
+---
+layout: lektion
+kapitel: 3 · Docker Container
+---
 
 ---
 kapitel: 3 · Docker Container
@@ -405,6 +419,11 @@ Im Container läuft genau ein Hauptprozess. [klick] docker exec startet einen zw
 -->
 
 ---
+layout: lektion
+kapitel: 4 · Docker Netzwerke
+---
+
+---
 kapitel: 4 · Docker Netzwerke
 ---
 
@@ -467,6 +486,11 @@ kapitel: 4 · Docker Netzwerke
 <!--
 App und Datenbank getrennt. Drei Gründe, sichtbar gemacht: [klick] Skalierung: mehr Last heißt mehr Apps, nicht mehr Datenbanken. [klick] Updates: eine neue App-Version, ohne die Datenbank anzufassen. [klick] Austauschbarkeit: in Produktion vielleicht ein verwalteter Datenbank-Dienst, die App merkt nur eine andere URL. Und viertens das Modell: ein Container, ein Prozess. Kubernetes gießt das an Tag 2 in den Pod.
 -->
+
+---
+layout: lektion
+kapitel: 5 · Docker Image
+---
 
 ---
 kapitel: 5 · Docker Image
@@ -557,6 +581,11 @@ Der volle Name eines Images. [klick] Vorne die Registry, dann der Name, dann der
 -->
 
 ---
+layout: lektion
+kapitel: 6 · Docker Volumes
+---
+
+---
 kapitel: 6 · Docker Volumes
 ---
 
@@ -608,6 +637,11 @@ kapitel: 6 · Docker Volumes
 <!--
 Zwei Wege, Speicher in einen Container zu bringen. [klick] Volume: Docker verwaltet den Speicherort, ideal für Datenbanken. [klick] Bind Mount: ein Ordner deines Rechners erscheint im Container, ideal für Quellcode und Konfiguration während der Entwicklung, aber abhängig von der Verzeichnisstruktur des Hosts.
 -->
+
+---
+layout: lektion
+kapitel: 7 · Docker Compose
+---
 
 ---
 kapitel: 7 · Docker Compose
@@ -663,6 +697,11 @@ Eine Datei. [klick] Compose legt für das Projekt automatisch ein eigenes Netzwe
 -->
 
 ---
+layout: lektion
+kapitel: 8 · Docker Scout
+---
+
+---
 kapitel: 8 · Docker Scout
 ---
 
@@ -716,14 +755,18 @@ Zwei Achsen. CVSS bewertet den Schweregrad, statisch. EPSS schätzt datenbasiert
 -->
 
 ---
-layout: section
+layout: tag
+tag: 2
 ---
 
-<p class="eyebrow">tag 2</p>
+<!--
+Überblick über Tag 2: wo wir hinwollen und welche Kapitel uns dahin bringen.
+-->
 
-# Kubernetes Grundlagen
-
-Der Compose-Stack zieht in einen Cluster um
+---
+layout: lektion
+kapitel: 9 · Kubernetes Architektur
+---
 
 ---
 kapitel: 9 · Kubernetes Architektur
@@ -811,6 +854,11 @@ Die Bausteine von gestern finden sich alle wieder, nur feiner geschnitten. [klic
 -->
 
 ---
+layout: lektion
+kapitel: 10 · Installation k3s und kubectl
+---
+
+---
 kapitel: 10 · Installation k3s und kubectl
 ---
 
@@ -869,6 +917,11 @@ kapitel: 10 · Installation k3s und kubectl
 <!--
 kubectl ist wieder nur ein Client. [klick] Wohin er spricht, steht in der kubeconfig: Adresse des API-Servers, Zertifikat, Standard-Namespace. Wie docker context an Tag 1. [klick] Ein Cluster ist in Namespaces aufgeteilt, kube-system gehört Kubernetes selbst. [klick] Wir legen uns einen eigenen Namespace petclinic an und machen ihn zum Standard.
 -->
+
+---
+layout: lektion
+kapitel: 11 · Pods
+---
 
 ---
 kapitel: 11 · Pods
@@ -953,6 +1006,11 @@ Der Container im Pod startet. [klick] Und stürzt ab, zum Beispiel weil die Date
 -->
 
 ---
+layout: lektion
+kapitel: 12 · Deployments und ReplicaSets
+---
+
+---
 kapitel: 12 · Deployments und ReplicaSets
 ---
 
@@ -992,6 +1050,11 @@ kapitel: 12 · Deployments und ReplicaSets
 <!--
 Ein neues Image im Deployment: Kubernetes legt ein zweites ReplicaSet an. [klick] Ein neuer Pod kommt, erst wenn er bereit ist, geht ein alter. [klick] Schritt für Schritt. [klick] Bis alles auf v2 läuft, ohne Ausfall. Das alte ReplicaSet bleibt leer stehen: das ist der Weg zurück, kubectl rollout undo.
 -->
+
+---
+layout: lektion
+kapitel: 13 · Services
+---
 
 ---
 kapitel: 13 · Services
@@ -1035,6 +1098,11 @@ kapitel: 13 · Services
 <!--
 Der Petclinic-Service verteilt auf die App-Pods. [klick] Die Datenbank bekommt ebenfalls einen Service, Typ ClusterIP: nur innerhalb des Clusters erreichbar, unter dem DNS-Namen petclinic-db. Genau der Name aus der Verbindungs-URL. [klick] Der App-Service bekommt den Typ LoadBalancer: in k3s macht ServiceLB ihn von außen auf Port 8080 erreichbar.
 -->
+
+---
+layout: lektion
+kapitel: 14 · ConfigMaps und Secrets
+---
 
 ---
 kapitel: 14 · ConfigMaps und Secrets
@@ -1083,6 +1151,11 @@ kapitel: 14 · ConfigMaps und Secrets
 <!--
 Im Secret steht das Passwort base64-kodiert. [klick] Ein Befehl, und es steht im Klartext da. [klick] base64 ist keine Verschlüsselung. Secrets schützt man über Zugriffsrechte, und im Git-Repository haben sie nichts verloren. Wie das sauber geht, zeigt Tag 3 mit External Secrets.
 -->
+
+---
+layout: lektion
+kapitel: 15 · Persistent Volumes und StatefulSets
+---
 
 ---
 kapitel: 15 · Persistent Volumes und StatefulSets
@@ -1138,6 +1211,11 @@ kapitel: 15 · Persistent Volumes und StatefulSets
 <!--
 Pods eines Deployments sind austauschbar, mit zufälligen Namen. Für eine App gut, für eine Datenbank nicht. [klick] Ein StatefulSet gibt jedem Pod einen festen Namen, petclinic-db-0, und über volumeClaimTemplates einen eigenen PVC. [klick] Stirbt der Pod, kommt er mit demselben Namen zurück und hängt sich an denselben Speicher. Die Owner überleben.
 -->
+
+---
+layout: lektion
+kapitel: 16 · Probes und Ressourcen
+---
 
 ---
 kapitel: 16 · Probes und Ressourcen
@@ -1196,6 +1274,11 @@ kapitel: 16 · Probes und Ressourcen
 <!--
 Wie viel Speicher bekommt ein Pod? [klick] requests: das ist garantiert, und danach entscheidet der Scheduler, auf welchen Node der Pod passt. [klick] limits: die harte Grenze. Wer darüber geht, wird vom Kernel beendet, OOMKilled. Die cgroups von Tag 1 bei der Arbeit. [klick] Bei CPU fordern wir eine Viertel-CPU an und setzen bewusst kein Limit: zu wenig CPU drosselt nur, zu wenig Speicher tötet.
 -->
+
+---
+layout: lektion
+kapitel: 17 · Ingress
+---
 
 ---
 kapitel: 17 · Ingress
@@ -1288,14 +1371,18 @@ Der ganze Weg einer Anfrage: Ingress, Service, Deployment. [klick] Die Konfigura
 -->
 
 ---
-layout: section
+layout: tag
+tag: 3
 ---
 
-<p class="eyebrow">tag 3</p>
+<!--
+Überblick über Tag 3: wo wir hinwollen und welche Kapitel uns dahin bringen.
+-->
 
-# Kubernetes Betrieb
-
-Aus dem Demo-Stack wird ein betreibbares System
+---
+layout: lektion
+kapitel: 18 · Helm
+---
 
 ---
 kapitel: 18 · Helm
@@ -1352,6 +1439,11 @@ kapitel: 18 · Helm
 <!--
 Revision 1: der Chart mit Standardwerten. [klick] Ein Upgrade mit anderem Wert: Revision 2. [klick] Rollback auf Revision 1 erzeugt Revision 3 mit dem alten Inhalt. [klick] Die Historie geht nur vorwärts. Und derselbe Chart lässt sich mehrfach installieren, als petclinic und petclinic-test.
 -->
+
+---
+layout: lektion
+kapitel: 19 · GitOps mit Flux
+---
 
 ---
 kapitel: 19 · GitOps mit Flux
@@ -1441,6 +1533,11 @@ In Git stehen zwei Replicas, im Cluster laufen zwei Pods. [klick] Jemand skalier
 -->
 
 ---
+layout: lektion
+kapitel: 20 · cert-manager
+---
+
+---
 kapitel: 20 · cert-manager
 ---
 
@@ -1499,6 +1596,11 @@ Ein Zertifikat ist nur so gut wie die CA, die es unterschreibt. [klick] Unsere K
 -->
 
 ---
+layout: lektion
+kapitel: 21 · External Secrets
+---
+
+---
 kapitel: 21 · External Secrets
 ---
 
@@ -1551,6 +1653,11 @@ kapitel: 21 · External Secrets
 <!--
 Vorher stand das Passwort, Base64-kodiert, in einer Datei im GitOps-Repository: in jedem Klon und für immer in der Historie. [klick] Nachher steht dort nur ein Verweis. [klick] Das Passwort selbst lebt nur in OpenBao. Das trennt Verantwortung, und Rotation geht ohne Commit. Aber Achtung: was einmal in der Git-Historie war, ist nicht weg, das zeigt Aufgabe 21.2.
 -->
+
+---
+layout: lektion
+kapitel: 22 · Infrastruktur als Code mit OpenTofu
+---
 
 ---
 kapitel: 22 · Infrastruktur als Code mit OpenTofu
@@ -1606,6 +1713,11 @@ kapitel: 22 · Infrastruktur als Code mit OpenTofu
 <!--
 OpenTofu baut die Plattform: Server, Cluster und die Grundausstattung. [klick] Flux hält die Anwendungen darauf im Abgleich mit Git. [klick] Der Grund für die Arbeitsteilung: OpenTofu ist kein Regelkreis, es gleicht nur ab, wenn jemand plan oder apply aufruft. Flux gleicht ständig ab.
 -->
+
+---
+layout: lektion
+kapitel: 23 · Fazit
+---
 
 ---
 kapitel: 23 · Fazit
