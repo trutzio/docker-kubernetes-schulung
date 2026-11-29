@@ -1,0 +1,75 @@
+# Kapitel 16: Probes und Ressourcen
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Manifeste aus dem Kursskript liegen fertig in diesem Ordner:
+#   petclinic-deployment-nur-probes.yaml   Stand nach dem Walkthrough Probes (noch ohne resources)
+#   petclinic-k8s/                         Stand am Kapitelende (mit resources und Lösung 16.1)
+# Wo das Kapitel einen Pod-Namen verlangt, sucht der Befehl ihn über das Label app=petclinic heraus.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Probes für die Petclinic ===
+
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/16-probes-und-ressourcen
+curl -s http://localhost:8080/actuator/health/readiness
+curl -s http://localhost:8080/actuator/health/liveness
+
+cat petclinic-deployment-nur-probes.yaml
+kubectl apply -f petclinic-deployment-nur-probes.yaml
+
+# Neue Pods stehen lange auf READY 0/1, erst dann geht ein alter. Ctrl-C beendet das Zuschauen
+kubectl get pods -w
+kubectl rollout status deployment/petclinic
+
+# Die drei Probes (entspricht kubectl describe pod [pod name])
+kubectl describe $(kubectl get pods -l app=petclinic -o name | head -n 1)
+
+
+# === Walkthrough: Ressourcen festlegen ===
+
+kubectl top pods
+
+cd petclinic-k8s
+cat petclinic-deployment.yaml
+kubectl apply -f petclinic-deployment.yaml
+kubectl rollout status deployment/petclinic
+
+# Limits, Requests und QoS Class: Burstable
+kubectl describe $(kubectl get pods -l app=petclinic -o name | head -n 1)
+
+# Abschnitt Allocated resources: die Summe aller Requests
+kubectl describe node
+
+# Aufgaben 16.1 und 16.2: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 16.1 ---
+# Im Ordner petclinic-k8s: das StatefulSet mit readinessProbe (pg_isready)
+cat petclinic-db-statefulset.yaml
+kubectl apply -f petclinic-db-statefulset.yaml
+kubectl rollout status statefulset/petclinic-db
+kubectl describe pod petclinic-db-0 | grep Readiness
+kubectl get pods
+
+# --- Lösung 16.2 ---
+# Im Kapitel änderst du die Werte in der Datei. Schneller für den Versuch geht es imperativ:
+kubectl set resources deployment/petclinic -c petclinic --requests=memory=64Mi --limits=memory=64Mi
+
+# Nach einer Minute: OOMKilled, dann CrashLoopBackOff, RESTARTS zählt hoch
+kubectl get pods
+
+# Reason: OOMKilled, Exit Code: 137
+kubectl describe pods -l app=petclinic | grep -E 'Reason|Exit Code'
+
+# Die drei alten Pods laufen weiter: http://localhost:8080 bleibt erreichbar
+
+# Alte Werte wiederherstellen: die unveränderte Datei einspielen (im Ordner petclinic-k8s)
+kubectl apply -f petclinic-deployment.yaml
+kubectl rollout status deployment/petclinic

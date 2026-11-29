@@ -1,0 +1,137 @@
+# Kapitel 7: Docker Compose
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Compose-Dateien aus dem Kursskript liegen fertig in compose-demo/ und petclinic-stack/.
+# Wo das Kapitel die compose.yaml erweitert, nimmst du die fertige Datei mit -f.
+# Port 8080 muss frei sein (siehe Aufräumen am Ende des Volumes-Kapitels).
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Compose installieren und der erste Service ===
+
+cd $KURS_REPO/tag-1-docker/07-compose
+docker compose version
+cd compose-demo
+cat compose.yaml
+docker compose up -d
+
+# Container compose-demo-database-1, Volume compose-demo_postgres_volume, Netzwerk compose-demo_default
+docker container ls
+docker volume ls
+docker network ls
+docker compose logs database
+
+
+# === Walkthrough: Mehrere Container ===
+
+# Die erweiterte compose.yaml mit pgAdmin
+cat compose.pgadmin.yaml
+
+# Alle Services herunterfahren, die Volumes bleiben bestehen
+docker compose down
+docker volume ls
+
+# Beide Services hochfahren: dbadmin startet erst nach database (depends_on)
+docker compose -f compose.pgadmin.yaml up -d
+docker compose -f compose.pgadmin.yaml ps
+
+# Aufgabe 7.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Compose-Profile ===
+
+# Die Datei mit dem Profil admin für dbadmin
+cat compose.profil.yaml
+
+# Mit Profil: beide Services fahren herunter
+docker compose -f compose.profil.yaml --profile=admin down
+
+# Ohne Profil startet nur noch database
+docker compose -f compose.profil.yaml up -d
+docker compose -f compose.profil.yaml ps
+
+# Mit Profil starten beide Services
+docker compose -f compose.profil.yaml --profile=admin up -d
+docker compose -f compose.profil.yaml --profile=admin ps
+
+# Aufräumen vor dem Petclinic-Stack: pgAdmin belegt Port 8080, die Datenbank Port 5432.
+# -v entfernt auch die beiden Demo-Volumes.
+docker compose -f compose.profil.yaml --profile=admin down -v
+docker compose ls
+cd ..
+
+
+# === Walkthrough: Journey-Moment: der komplette Petclinic-Stack ===
+
+# Voraussetzung: petclinic:local aus dem Image-Kapitel
+cd petclinic-stack
+cat compose.yaml
+docker compose up -d
+docker compose ps
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet nur die Log-Anzeige
+docker compose logs -f petclinic
+
+# Im Browser: http://localhost:8080
+
+# Aufgaben 7.2 und 7.3: Lösungen am Ende der Datei
+
+
+# === Walkthrough: Entwickler-Workflow: Umsysteme im Container, App in der IDE ===
+
+# Der Compose-Stack belegt Port 8080, den die native App gleich braucht
+docker compose down
+
+# Im geklonten Repository aus dem Image-Kapitel (tag-1-docker/spring-petclinic)
+cd ../../spring-petclinic
+cat docker-compose.yml
+docker compose up postgres -d
+
+# PowerShell: $env:SPRING_PROFILES_ACTIVE="postgres"
+export SPRING_PROFILES_ACTIVE=postgres
+
+# Mindestens Java 17 (Debian 13: sudo apt install default-jdk)
+java -version
+
+# Petclinic nativ starten (Windows: .\mvnw spring-boot:run), Ctrl-C beendet die App
+./mvnw spring-boot:run
+
+# Im Browser: http://localhost:8080
+
+# Aufräumen und zurück zum Compose-Stack (Zielzustand von Tag 1)
+docker compose down
+cd ../07-compose/petclinic-stack
+docker compose up -d
+
+
+# === Lösungen ===
+
+# --- Lösung 7.1 ---
+# Im Browser: http://localhost:8080, Anmeldung mit postgres@test.de und password.
+# "Add New Server": Host database, Port 5432, Username postgres, Passwort password.
+
+# --- Lösung 7.2 ---
+# Im Ordner petclinic-stack, vorher im Browser einen Owner anlegen
+docker compose exec petclinic-db psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+
+# down und wieder up: der Owner ist noch da
+docker compose down
+docker compose up -d
+docker compose exec petclinic-db psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+
+# ACHTUNG: down -v löscht absichtlich das Volume des Stacks, eigene Owner sind danach weg
+docker compose down -v
+docker compose up -d
+docker compose exec petclinic-db psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+
+# --- Lösung 7.3 ---
+# Im Ordner petclinic-stack. Die Datei mit build: ../../spring-petclinic
+# (zeigt auf das geklonte Repository mit der Dockerfile aus dem Image-Kapitel)
+cat compose.build.yaml
+docker compose -f compose.build.yaml up -d --build
+docker compose -f compose.build.yaml ps

@@ -1,0 +1,198 @@
+# Kapitel 5: Docker Image
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Dockerfiles aus dem Kursskript liegen fertig in den Unterordnern
+# eigenes-image/, multi-stage/ und petclinic/.
+#
+# Deinen Docker-Hub-Namen einmal setzen (Beispiel ersetzen), er wird ab Aufgabe 5.5 gebraucht:
+DOCKERHUB_USER=dein-dockerhub-user
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Images verwalten ===
+
+cd $KURS_REPO/tag-1-docker/05-image
+docker image ls
+docker pull alpine:latest
+docker image ls alpine
+docker image rm alpine:latest
+
+# Aufgabe 5.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Blick unter die Haube: Image Layer ===
+
+docker image history nginx
+
+# Arbeitsordner, damit die Dateien nicht zwischen den Kursdateien landen
+mkdir -p arbeitsverzeichnis
+cd arbeitsverzeichnis
+docker image save nginx > nginx.tar
+mkdir nginx && cd nginx && tar xf ../nginx.tar
+
+# blobs enthält die Layer, manifest.json beschreibt, wie sie zusammengehören
+ls -la
+ls blobs/sha256
+cat manifest.json
+
+docker image inspect nginx
+
+# Zurück in den Kapitelordner
+cd ../..
+
+
+# === Walkthrough: Eigenes Image mit Dockerfile ===
+
+cd eigenes-image
+cat Dockerfile
+docker buildx build --tag test:latest .
+docker image history test:latest
+docker container run -d --rm --name testdb-server -e POSTGRES_PASSWORD=secret test:latest
+cd ..
+
+# Aufgabe 5.2: Lösung am Ende der Datei
+
+
+# === Walkthrough: Multi-Stage Build ===
+
+cd multi-stage
+cat Dockerfile
+docker buildx build --tag hello:latest .
+docker image history hello:latest
+docker container run --rm hello
+cd ..
+
+# Aufgabe 5.3: Lösung am Ende der Datei (ohne Befehle)
+
+
+# === Walkthrough: Journey-Moment: das Petclinic-Image selbst bauen ===
+
+# Den Quellcode neben den Kapitelordner klonen (tag-1-docker/spring-petclinic, wie in den Skripten)
+cd ..
+git clone https://github.com/spring-projects/spring-petclinic.git && cd spring-petclinic
+
+# Die Dockerfile aus dem Kursskript ins Projektverzeichnis legen
+cp ../05-image/petclinic/Dockerfile Dockerfile
+cat Dockerfile
+
+# Der erste Build dauert einige Minuten
+docker buildx build --tag petclinic:local .
+docker container run -d --rm --name petclinic -p 8080:8080 petclinic:local
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet nur die Log-Anzeige
+docker container logs -f petclinic
+
+# Im Browser: http://localhost:8080
+
+docker container stop petclinic
+
+# Aufgabe 5.4: Lösung am Ende der Datei
+
+
+# === Walkthrough: Die Änderungs-Schleife: ändern, bauen, ersetzen ===
+
+# Weiter im Ordner spring-petclinic
+docker container run -d --rm --name petclinic -p 8080:8080 petclinic:local
+
+# Den Gruß ändern: im Editor oder mit diesem Befehl
+sed -i 's/^welcome=.*/welcome=Willkommen in der trutzigen Tierklinik/' src/main/resources/messages/messages.properties
+grep '^welcome=' src/main/resources/messages/messages.properties
+
+docker buildx build --tag petclinic:local .
+
+# Schlägt fehl: port is already allocated
+docker container run -d --rm --name petclinic-neu -p 8080:8080 petclinic:local
+
+# Der fehlgeschlagene Container bleibt im Status Created liegen und blockiert den Namen
+docker container rm petclinic-neu
+
+docker container stop petclinic
+docker container run -d --rm --name petclinic-neu -p 8080:8080 petclinic:local
+
+# Im Browser: http://localhost:8080 zeigt den neuen Gruß
+
+# Die Dockerfile cache-freundlich machen: Abhängigkeiten in einen eigenen Layer vor dem Quellcode
+cp ../05-image/petclinic/Dockerfile.cache-freundlich Dockerfile
+cat Dockerfile
+
+# Einmal bauen: füllt den neuen Abhängigkeits-Layer, lädt also noch einmal alles
+docker buildx build --tag petclinic:local .
+
+# Wieder den Gruß ändern und erneut bauen: jetzt geht es drastisch schneller
+sed -i 's/^welcome=.*/welcome=Willkommen in der sehr trutzigen Tierklinik/' src/main/resources/messages/messages.properties
+docker buildx build --tag petclinic:local .
+
+docker container stop petclinic-neu
+
+
+# === Walkthrough: Eigene Registry und Push ===
+
+docker container run -d -p 5000:5000 --name docker-registry registry:2
+docker tag petclinic:local localhost:5000/petclinic:local
+docker image ls | grep petclinic
+docker push localhost:5000/petclinic:local
+
+# Die Registry kennt das Image jetzt
+curl http://localhost:5000/v2/_catalog
+
+# Aufräumen: Registry-Container samt Volume und den zweiten Namen entfernen
+docker container rm -f -v docker-registry
+docker image rm localhost:5000/petclinic:local
+
+# Aufgabe 5.5: Lösung am Ende der Datei
+
+
+# === Walkthrough: Der Beweis: dein Image läuft überall ===
+
+# Voraussetzung: Lösung 5.5 und der Kontext do aus dem Installations-Kapitel
+docker context use do
+docker container run -d --rm --name petclinic -p 8080:8080 $DOCKERHUB_USER/spring-petclinic:local
+
+# Im Browser: http://[server-ip]:8080 (der Start dauert einige Sekunden)
+
+# Aufräumen, damit die nächsten Kapitel wieder lokal arbeiten
+docker container stop petclinic
+docker context use default
+docker context ls
+
+
+# === Lösungen ===
+
+# --- Lösung 5.1 ---
+# Zuerst auf https://hub.docker.com registrieren, dann dem Anmelde-Flow folgen
+docker login
+
+# --- Lösung 5.2 ---
+docker container exec -i -t testdb-server psql -U testuser -d testdb
+
+# Die nächsten drei Zeilen laufen in psql
+CREATE TABLE test(name varchar(256));
+\dt
+\q
+
+docker container stop testdb-server
+
+# --- Lösung 5.3 ---
+# Keine Befehle, Nachschlagen in https://docs.docker.com/reference/dockerfile/
+
+# --- Lösung 5.4 ---
+# Im Ordner spring-petclinic. Zweiter Build ohne Änderung: alle Layer kommen aus dem Cache (CACHED)
+docker buildx build --tag petclinic:local .
+
+# Kleinigkeit im Quellcode ändern (oder im Editor)
+sed -i 's/^welcome=.*/welcome=Welcome (Aufgabe 5.4)/' src/main/resources/messages/messages.properties
+
+# Ab COPY . . ist der Cache ungültig, der komplette Maven-Schritt läuft neu
+docker buildx build --tag petclinic:local .
+
+# --- Lösung 5.5 ---
+# Voraussetzung: docker login (Lösung 5.1), DOCKERHUB_USER gesetzt (siehe oben)
+docker tag petclinic:local $DOCKERHUB_USER/spring-petclinic:local
+docker push $DOCKERHUB_USER/spring-petclinic:local
+
+# Im Browser prüfen: https://hub.docker.com/r/[dein-dockerhub-user]/spring-petclinic

@@ -21,6 +21,8 @@ Die Skripte zu den Walkthroughs und Lösungen des Kapitels, in der Reihenfolge d
 | `13-petclinic-stop.sh` | Journey-Kickoff: Petclinic stoppen | überall |
 | `99-aufraeumen.sh [--alle]` | zurück zu `default`, Kontext `local` entfernen (`do` bleibt für das Image-Kapitel, außer mit `--alle`) | eigener Rechner |
 
+Die reinen Befehle des Kapitels zum Kopieren, ohne Skriptlogik und in derselben Reihenfolge: [befehle.txt](befehle.txt).
+
 Hinweise:
 
 1. Referenzumgebung ist Debian 13 („Trixie"). Von `01` und `02` nur **einen** Weg ausführen; `02` entfernt die Pakete aus den Debian-Quellen vorher. Beide nehmen dich in die Gruppe `docker` auf, danach einmal ab- und wieder anmelden.

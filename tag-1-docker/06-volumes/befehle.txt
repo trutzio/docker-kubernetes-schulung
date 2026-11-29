@@ -1,0 +1,170 @@
+# Kapitel 6: Docker Volumes
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Dateien für Bind Mounts landen im Unterordner arbeitsverzeichnis/ (wie bei den Skripten).
+# Unter PowerShell ${PWD} statt $(pwd) verwenden.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Das Problem: Daten sterben mit dem Container ===
+
+cd $KURS_REPO/tag-1-docker/06-volumes
+docker container run -d --rm --name pgtest -e POSTGRES_PASSWORD=secret postgres:17
+docker container exec -i -t pgtest psql -U postgres
+
+# Die nächsten drei Zeilen laufen in psql
+CREATE TABLE kunden(name varchar(64)); INSERT INTO kunden VALUES ('trutz');
+\dt
+\q
+
+# Dank --rm ist der Container nach dem Stoppen gelöscht
+docker container stop pgtest
+
+# Derselbe run-Befehl noch einmal: die Tabelle ist weg ("Did not find any relations")
+docker container run -d --rm --name pgtest -e POSTGRES_PASSWORD=secret postgres:17
+docker container exec -i -t pgtest psql -U postgres -c '\dt'
+docker container stop pgtest
+
+
+# === Walkthrough: Volumes erzeugen und einbinden ===
+
+docker volume create data
+docker volume ls
+docker container run -d --rm --name pgtest -e POSTGRES_PASSWORD=secret -v data:/var/lib/postgresql/data postgres:17
+docker container exec -i -t pgtest psql -U postgres
+
+# Die nächsten zwei Zeilen laufen in psql
+CREATE TABLE kunden(name varchar(64)); INSERT INTO kunden VALUES ('trutz');
+\q
+
+docker container stop pgtest
+docker container run -d --rm --name pgtest -e POSTGRES_PASSWORD=secret -v data:/var/lib/postgresql/data postgres:17
+
+# Die Tabelle ist noch da: ein frischer Container mit den alten Daten
+docker container exec -i -t pgtest psql -U postgres -c '\dt'
+docker container exec -i -t pgtest psql -U postgres -c 'select * from kunden;'
+
+# Metadaten des Volumes, darunter der Mountpoint auf dem Host
+docker volume inspect data
+
+# Nur auf einem Linux-Host (bei Docker Desktop liegt der Pfad in der Linux-VM)
+sudo ls -la /var/lib/docker/volumes/data/_data
+
+# Aufräumen
+docker container stop pgtest
+docker volume rm data
+
+# Aufgabe 6.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Ordner einbinden mit Bind Mounts ===
+
+mkdir -p arbeitsverzeichnis
+cd arbeitsverzeichnis
+
+# Ohne Mount: alles im Dateisystem gehört zum Image
+docker container run -i -t --rm busybox
+ls /
+exit
+
+# Auf dem Host: Ordner mit Testdatei
+mkdir test && echo 'hello' > test/test.txt
+
+# Den Host-Ordner als /test einbinden, die nächsten Zeilen laufen im Container
+docker container run -i -t --rm -v $(pwd)/test:/test busybox
+cat /test/test.txt
+rm /test/test.txt
+exit
+
+# Löschen im Container löscht AUCH auf dem Host: die Datei ist weg
+ls -la test
+
+# Aufgaben 6.2 und 6.3: Lösungen am Ende der Datei
+
+
+# === Walkthrough: Volume Driver: Volumes auf entfernten Rechnern ===
+
+# Braucht eine Maschine mit Passwort-Authentifizierung für root.
+# [ip] und [passwort] ersetzen.
+docker plugin install --grant-all-permissions vieux/sshfs
+docker plugin ls
+docker volume create --driver vieux/sshfs -o sshcmd=root@[ip]:/root -o password=[passwort] sshvolume
+
+# Für den Container ist das Remote-Volume ein Verzeichnis wie jedes andere
+docker container run -i -t --rm -v sshvolume:/sshvolume busybox
+echo hallo > /sshvolume/vom-container.txt
+ls -la /sshvolume
+exit
+
+# Aufräumen
+docker volume rm sshvolume
+docker plugin disable vieux/sshfs
+docker plugin rm vieux/sshfs
+
+
+# === Lösungen ===
+
+# --- Lösung 6.1 ---
+# Voraussetzung: petclinic:local aus dem Image-Kapitel.
+# Netzwerk und Volume anlegen (meldet "already exists", falls schon vorhanden)
+docker network create petclinic-net
+docker volume create petclinic-data
+
+docker container run -d --rm --name petclinic-db --network petclinic-net -v petclinic-data:/var/lib/postgresql/data -e POSTGRES_USER=petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic postgres:17
+docker container run -d --rm --name petclinic --network petclinic-net -p 8080:8080 -e SPRING_PROFILES_ACTIVE=postgres -e POSTGRES_URL=jdbc:postgresql://petclinic-db/petclinic -e POSTGRES_USER=petclinic -e POSTGRES_PASS=petclinic petclinic:local
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet nur die Log-Anzeige
+docker container logs -f petclinic
+
+# Im Browser unter http://localhost:8080 einen Owner anlegen (Find Owners, Add Owner)
+
+# Datenbank-Container stoppen: dank --rm ist er gelöscht, die App zeigt jetzt Fehler
+docker container stop petclinic-db
+
+# Denselben run-Befehl erneut ausführen
+docker container run -d --rm --name petclinic-db --network petclinic-net -v petclinic-data:/var/lib/postgresql/data -e POSTGRES_USER=petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic postgres:17
+
+# Der Owner ist noch da: im Browser oder direkt in der Datenbank
+docker container exec -i -t petclinic-db psql -U petclinic -d petclinic -c 'select id, first_name, last_name from owners order by id desc limit 5;'
+
+# --- Lösung 6.2 ---
+# Im Ordner arbeitsverzeichnis
+echo 'hallo' > test.txt
+
+# Der Name im Container ist frei wählbar
+docker container run -i -t --rm -v $(pwd)/test.txt:/im/container/anders.txt busybox
+cat /im/container/anders.txt
+exit
+
+# Vertippt: tset.txt gibt es nicht. Kein Fehler, Docker legt den Pfad als LEERES VERZEICHNIS an
+docker container run -i -t --rm -v $(pwd)/tset.txt:/im/container/anders.txt busybox
+ls -la /im/container/
+exit
+ls -ld tset.txt
+
+# Aufräumen: das Verzeichnis gehört root, deshalb über einen Container entfernen
+docker container run --rm -v $(pwd):/arbeit busybox rmdir /arbeit/tset.txt
+
+# --- Lösung 6.3 ---
+# Port 8080 freigeben: den Petclinic-Stack aus Lösung 6.1 stoppen (das Volume bleibt)
+docker container stop petclinic petclinic-db
+docker network rm petclinic-net
+
+# Im Ordner arbeitsverzeichnis
+mkdir web && echo '<h1>Hallo aus dem Bind Mount</h1>' > web/index.html
+docker container run -d --rm --name web -p 8080:80 -v $(pwd)/web:/usr/share/nginx/html nginx:latest
+
+# Im Browser: http://localhost:8080
+
+# Datei auf dem Host ändern, Browser neu laden: sofort sichtbar
+echo '<h1>Geändert auf dem Host</h1>' > web/index.html
+
+# Aufräumen vor dem Compose-Kapitel (Port 8080 freigeben, das Volume petclinic-data bleibt)
+docker container stop web
+docker container ls -a
+docker volume ls

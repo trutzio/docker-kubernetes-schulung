@@ -1,0 +1,119 @@
+# Kapitel 11: Pods
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Manifeste aus dem Kursskript liegen fertig im Unterordner k8s-uebungen/.
+# Befehle, die im Vordergrund laufen (port-forward, logs -f, get -w), beendest du mit Ctrl-C.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Der erste Pod ===
+
+kubectl run webserver --image=nginx
+kubectl get pods
+kubectl get pods -o wide
+kubectl describe pod webserver
+kubectl logs webserver
+
+# Im Browser: http://localhost:8080, Ctrl-C beendet das Port-Forwarding
+kubectl port-forward pod/webserver 8080:80
+
+# Shell im Container, die nächsten zwei Zeilen laufen im Container
+kubectl exec -i -t webserver -- bash
+ls /usr/share/nginx/html
+exit
+
+# Ohne Shell geht es auch direkt
+kubectl exec webserver -- ls /usr/share/nginx/html
+
+kubectl delete pod webserver
+
+
+# === Walkthrough: Das eigene Image in den Cluster bringen ===
+
+# Voraussetzung: petclinic:local aus Tag 1 (Kapitel Docker Image)
+sudo k3s crictl images
+docker image ls
+docker image save petclinic:local | sudo k3s ctr images import -
+sudo k3s crictl images | grep petclinic
+
+
+# === Walkthrough: Journey-Moment: Petclinic läuft im Cluster ===
+
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/11-pods/k8s-uebungen
+cat petclinic-pod.yaml
+kubectl apply -f petclinic-pod.yaml
+kubectl get pods
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet das Mitlesen
+kubectl logs -f petclinic
+
+# Im Browser: http://localhost:8080, Ctrl-C beendet das Port-Forwarding
+kubectl port-forward pod/petclinic 8080:8080
+
+kubectl get pod petclinic -o yaml
+
+# Aufgaben 11.1 und 11.2: Lösungen am Ende der Datei
+
+
+# === Walkthrough: Wenn ein Pod abstürzt ===
+
+# Weiter im Ordner k8s-uebungen
+cat petclinic-absturz-pod.yaml
+kubectl apply -f petclinic-absturz-pod.yaml
+
+# Running, Error, CrashLoopBackOff, RESTARTS zählt hoch. Ctrl-C beendet das Zuschauen
+kubectl get pods -w
+
+# Der Grund: Connection to localhost:5432 refused
+kubectl logs petclinic-absturz
+
+# In den Events: Back-off restarting failed container
+kubectl describe pod petclinic-absturz
+
+kubectl delete pod petclinic-absturz
+
+# Aufgabe 11.3: Lösung am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 11.1 ---
+kubectl delete pod petclinic
+
+# Der Pod ist weg und bleibt weg: niemand passt auf ihn auf
+kubectl get pods
+
+# --- Lösung 11.2 ---
+# Im Ordner k8s-uebungen
+kubectl apply -f petclinic-pod.yaml
+kubectl get pods -o wide
+
+# Warten auf "Started PetClinicApplication", dann Ctrl-C
+kubectl logs -f petclinic
+
+# Die IP des Pods in eine Variable holen und die Petclinic direkt aufrufen.
+# Funktioniert nur vom Node selbst aus (deinem Rechner mit k3s), nicht von außerhalb des Clusters.
+POD_IP=$(kubectl get pod petclinic -o jsonpath='{.status.podIP}')
+echo $POD_IP
+curl http://$POD_IP:8080
+
+kubectl delete pod petclinic
+
+# --- Lösung 11.3 ---
+# Im Ordner k8s-uebungen. restartPolicy lässt sich an einem bestehenden Pod nicht ändern:
+# einen alten Pod vorher löschen (meldet NotFound, falls er schon weg ist)
+kubectl delete pod petclinic-absturz
+
+# Die Kopie mit restartPolicy: Never
+cat petclinic-absturz-never-pod.yaml
+kubectl apply -f petclinic-absturz-never-pod.yaml
+
+# Nach einer halben Minute: STATUS Error, RESTARTS 0
+kubectl get pods
+
+kubectl delete pod petclinic-absturz
