@@ -6,6 +6,8 @@ Referenzumgebung ist Debian 13 („Trixie") mit k3s. Die Skripte sind dort in di
 
 Aufruf jeweils direkt, zum Beispiel `./11-pods/01-erster-pod.sh`. Die Skripte zeigen jeden Befehl an, bevor sie ihn ausführen (Zeilen mit `+`).
 
+Zum Selbermachen liegt in jedem Kapitelordner eine `befehle.txt` mit den reinen Befehlen des Kapitels zum Kopieren, in der Reihenfolge des Kursskripts, die Lösungen am Ende der Datei (siehe [README](../README.md#befehle-zum-kopieren)). Anders als die Skripte laufen dort `kubectl port-forward`, `kubectl logs -f` und `kubectl get pods -w` wie im Kapitel im Vordergrund, Ctrl-C beendet sie.
+
 So unterscheiden sich die Skripte vom Kapiteltext:
 
 1. `kubectl port-forward` läuft im Kapitel im Vordergrund; die Skripte starten es kurz im Hintergrund, prüfen die URL mit `curl` und beenden es wieder.

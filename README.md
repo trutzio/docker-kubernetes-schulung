@@ -13,3 +13,17 @@ Referenzumgebung ist Debian 13 („Trixie").
 | [skript](skript/README.md) | Das komplette Kursskript als A4-PDF im trutz.io Design: [Druckfassung](skript/docker-kubernetes-skript.pdf), [Bildschirmfassung](skript/docker-kubernetes-skript-bildschirm.pdf) |
 
 Die Ordner sind nach Kapiteln nummeriert, in der Reihenfolge des Kurses.
+
+## Befehle zum Kopieren
+
+In jedem Kapitelordner mit Befehlen liegt eine Datei `befehle.txt`: die reinen Befehle des Kapitels, in der Reihenfolge des Kursskripts, ohne Skriptlogik. Statt ein Skript laufen zu lassen, kopierst du jeden Befehl einzeln in die Konsole und siehst, was er tut. Die Lösungen zu den Aufgaben stehen jeweils am Ende der Datei. Die Skripte daneben zeigen, dass dasselbe auch automatisiert durchläuft.
+
+Die Befehle verwenden dieselben festen Namen wie die Skripte (zum Beispiel Container `nginx-zufallsport` statt `[container id]`), damit nichts abgetippt werden muss. Wo ein Befehl einen Pfad zu deiner Kopie dieses Repositorys braucht, setzt die Datei oben einmal `KURS_REPO=~/docker-kubernetes-schulung`; passe den Pfad bei Bedarf an.
+
+| Tag | Kapitel mit `befehle.txt` |
+| --- | --- |
+| Tag 1 Docker | 2 bis 8 |
+| Tag 2 Kubernetes Grundlagen | 10 bis 17 |
+| Tag 3 Kubernetes Betrieb | 18 bis 22 |
+
+Kapitel 1, 9 und 23 kommen ohne Befehle aus.

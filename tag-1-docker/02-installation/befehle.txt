@@ -1,0 +1,217 @@
+# Kapitel 2: Docker Installation
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Mehrzeilige Befehle (Zeilen enden mit \) als ganzen Block kopieren.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Wo welcher Abschnitt läuft: Linux-Installation und Docker API auf Debian 13,
+# Cloud-Abschnitte auf dem Cloud-Server (CoreOS), docker context auf deinem eigenen Rechner.
+# Von den beiden Linux-Wegen (docker.io oder docker-ce) nur EINEN ausführen.
+
+
+# === Walkthrough: Lokale Installation (Linux), Paket docker.io ===
+
+sudo apt update
+sudo apt install docker.io docker-buildx docker-compose
+sudo service docker start
+
+# Client UND Server müssen antworten (noch mit sudo, siehe Lösung 2.2)
+sudo docker version
+
+# Den eigenen User in die Gruppe docker aufnehmen, danach ab- und wieder anmelden
+sudo usermod -aG docker $USER
+docker version
+
+
+# === Vergleich: docker.io oder docker-ce auf Debian, Einrichtung von docker-ce ===
+
+# Stolperstein beim Wechsel: die Pakete aus den Debian-Quellen vorher entfernen
+# (die Daten unter /var/lib/docker bleiben erhalten)
+sudo apt remove docker.io docker-cli docker-buildx docker-compose docker-doc podman-docker containerd runc
+
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# Mehrzeiliger Befehl: als ganzen Block kopieren
+echo "deb [arch=$(dpkg --print-architecture) \
+  signed-by=/etc/apt/keyrings/docker.asc] \
+  https://download.docker.com/linux/debian \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo service docker start
+sudo docker version
+
+# Den eigenen User in die Gruppe docker aufnehmen, danach ab- und wieder anmelden
+sudo usermod -aG docker $USER
+docker version
+
+# Aufgabe 2.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Lokale Installation (Windows und macOS) ===
+
+# Nach der Installation von Docker Desktop in einer Konsole:
+docker version
+
+
+# === Walkthrough: Installation in der Cloud (DigitalOcean mit CoreOS) ===
+
+# Auf deinem eigenen Rechner: die IP deines Cloud-Servers einmal setzen (Beispiel-IP ersetzen)
+SERVER_IP=203.0.113.10
+ssh core@$SERVER_IP
+
+# Ab hier auf dem Cloud-Server
+sudo systemctl status containerd
+sudo systemctl start containerd
+ps ax | grep containerd
+
+# Aufgabe 2.2: Lösung am Ende der Datei
+
+
+# === Walkthrough: dockerd über TCP erreichbar machen ===
+
+# Auf dem Cloud-Server: der vollständige Startbefehl steht unter ExecStart
+cat /usr/lib/systemd/system/docker.service
+
+# Aufgabe 2.3: Lösung am Ende der Datei
+
+
+# === Walkthrough: docker context ===
+
+# Auf deinem eigenen Rechner (SERVER_IP siehe oben)
+docker context ls
+
+# Der Kontext spricht über SSH mit dem Cloud-Server. Das funktioniert auch,
+# wenn der TCP-Port 2375 aus Aufgabe 2.3 wieder zu ist (Voraussetzung: Lösung 2.2).
+docker context create --docker "host=ssh://core@$SERVER_IP" do
+
+# Variante aus dem Kapitel, nur solange Port 2375 offen ist:
+# docker context create --docker host=tcp://$SERVER_IP:2375 do
+
+docker context use do
+docker version
+docker info
+
+# Zurück zum lokalen Docker Server. Der Kontext do bleibt für das Kapitel Docker Image bestehen.
+docker context use default
+docker context ls
+
+
+# === Walkthrough: Docker API ===
+
+# Du brauchst zwei Terminals auf deinem Debian-Rechner.
+
+# Terminal 1: Daemon stoppen (samt Socket, sonst startet systemd ihn gleich wieder)
+sudo systemctl stop docker.socket docker.service
+
+# Terminal 1: Daemon im Debug-Modus im Vordergrund starten
+sudo dockerd --debug -H unix:///var/run/docker.sock
+
+# Terminal 2: der aktive Kontext zeigt auf unix:///var/run/docker.sock
+docker context ls
+
+# Terminal 2: im Debug-Log in Terminal 1 erscheint HTTP GET /v1.xx/images/json
+docker image ls
+
+# Terminal 1: dockerd mit Ctrl-C beenden und über TCP neu starten.
+# Nur 127.0.0.1: erreichbar vom eigenen Rechner, nicht aus dem Netzwerk.
+# --tls=false bestätigt den Betrieb ohne TLS (sonst wartet dockerd 15 Sekunden).
+sudo dockerd --debug --tls=false -H tcp://127.0.0.1:2375
+
+# Terminal 2
+docker context create local --docker "host=tcp://localhost:2375"
+docker context use local
+docker image ls
+
+# Terminal 2: die API-Version anzeigen, dann dieselbe Anfrage roh per HTTP
+# (die URL funktioniert auch im Browser, v1.45 durch deine Version ersetzen)
+docker version --format '{{.Server.APIVersion}}'
+curl http://localhost:2375/v1.45/images/json
+
+# Aufräumen. Terminal 2:
+docker context use default
+docker context rm local
+
+# Terminal 1: dockerd mit Ctrl-C beenden, dann den Normalzustand wiederherstellen
+sudo systemctl start docker
+
+
+# === Walkthrough: Beweis, dass ein Container ein Prozess ist ===
+
+docker container run -d --name archtest nginx:latest
+docker container top archtest
+docker container exec archtest cat /proc/1/comm
+
+# Nur auf einem Linux-Host (bei Docker Desktop laufen die Prozesse in der Linux-VM)
+ps aux | grep nginx
+
+docker container rm -f archtest
+
+# Aufgabe 2.4: Lösung am Ende der Datei
+
+
+# === Walkthrough: Journey-Kickoff: Petclinic läuft ===
+
+docker container run -d --rm --name petclinic -p 8080:8080 trutzio/spring-petclinic:3.4.0-SNAPSHOT
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet nur die Log-Anzeige
+docker container logs -f petclinic
+
+# Im Browser: http://localhost:8080 (auf dem Cloud-Server: http://[ip]:8080)
+
+# Dank --rm ist der Container nach dem Stoppen auch entfernt
+docker container stop petclinic
+
+
+# === Lösungen ===
+
+# --- Lösung 2.1 ---
+apt policy docker.io
+
+# Zeigt nur einen Kandidaten, wenn das Docker-Repository eingetragen ist (siehe Vergleich)
+apt policy docker-ce
+
+# --- Lösung 2.2 ---
+# Auf dem Cloud-Server
+sudo systemctl status docker
+sudo systemctl start docker
+ps ax | grep dockerd
+
+# Ohne sudo schlägt das fehl: der Socket /var/run/docker.sock gehört der Gruppe docker
+docker version
+sudo docker version
+sudo usermod -aG docker $USER
+
+# Ab- und wieder anmelden (exit, dann erneut ssh core@[ip]), danach ohne sudo:
+docker version
+
+# --- Lösung 2.3 ---
+# ACHTUNG: nur auf dem Wegwerf-Cloud-Server! Port 2375 ist unverschlüsselt und unauthentifiziert.
+grep ExecStart /usr/lib/systemd/system/docker.service
+sudo systemctl stop docker.socket docker.service
+
+# Original-Befehl aus ExecStart, ergänzt um die TCP-Option (mehrzeilig, als Block kopieren).
+# dockerd läuft im Vordergrund, Ctrl-C beendet ihn.
+sudo dockerd -H tcp://0.0.0.0:2375 --tls=false \
+    --containerd=/run/containerd/containerd.sock \
+    --selinux-enabled \
+    --userland-proxy-path /usr/bin/docker-proxy \
+    --init-path /usr/bin/tini-static
+
+# Von einem anderen Rechner aus (SERVER_IP gesetzt wie oben)
+docker -H tcp://$SERVER_IP:2375 version
+
+# Aufräumen auf dem Cloud-Server: dockerd mit Ctrl-C beenden, dann
+sudo systemctl start docker
+
+# --- Lösung 2.4 ---
+docker info
+docker info | grep -i -E 'containers|images|containerd version|cgroup'
+docker info | grep -i -A 1 'storage driver'

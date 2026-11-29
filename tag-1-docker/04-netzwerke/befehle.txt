@@ -1,0 +1,102 @@
+# Kapitel 4: Docker Netzwerke
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# psql fragt nach dem Passwort: secret beim pgserver, petclinic bei petclinic-db.
+# \q beendet psql.
+
+
+# === Walkthrough: Der mühsame Weg über die IP-Adresse ===
+
+docker container run -d --rm --name pgserver -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=testdb postgres:17
+
+# Schlägt fehl: could not translate host name "pgserver"
+docker container run -i -t --rm postgres:17 psql -h pgserver -U postgres
+
+# Auch der Hostname hilft nicht weiter: nur die Container-Id
+docker container exec -i -t pgserver hostname
+
+# Die IP-Adresse des Servers (ab Docker Engine 29 nur noch pro Netzwerk unter .NetworkSettings.Networks)
+docker container inspect pgserver
+docker container inspect --format '{{.NetworkSettings.Networks.bridge.IPAddress}}' pgserver
+
+# Über die IP funktioniert es: [ip adresse] durch die Ausgabe von eben ersetzen
+docker container run -i -t --rm postgres:17 psql -h [ip adresse] -U postgres
+\q
+
+
+# === Walkthrough: Benutzerdefiniertes Netzwerk mit DNS ===
+
+docker network create test
+docker network ls
+docker network connect test pgserver
+
+# Jetzt zwei Netzwerke: bridge und test
+docker container inspect pgserver
+docker container inspect --format '{{json .NetworkSettings.Networks}}' pgserver
+
+# Schlägt immer noch fehl: der Client hängt selbst nicht im Netzwerk test
+docker container run -i -t --rm postgres:17 psql -h pgserver -U postgres
+
+# Mit --network test steht die Verbindung
+docker container run -i -t --rm --network test postgres:17 psql -h pgserver -U postgres
+\q
+
+# Server stoppen (dank --rm entfernt), das Netzwerk test bleibt bis Aufgabe 4.4 bestehen
+docker container stop pgserver
+
+
+# === Walkthrough: Petclinic trifft Postgres ===
+
+docker network create petclinic-net
+
+# Datenbank: kein -p, nur die App soll mit ihr reden
+docker container run -d --rm --name petclinic-db --network petclinic-net -e POSTGRES_USER=petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic postgres:17
+
+# App: DNS-Name petclinic-db in der JDBC-URL, Port-Mapping nur für die App.
+# Stolperfalle: die Datenbank will POSTGRES_PASSWORD, die App liest POSTGRES_PASS.
+docker container run -d --rm --name petclinic --network petclinic-net -p 8080:8080 -e SPRING_PROFILES_ACTIVE=postgres -e POSTGRES_URL=jdbc:postgresql://petclinic-db/petclinic -e POSTGRES_USER=petclinic -e POSTGRES_PASS=petclinic trutzio/spring-petclinic:3.4.0-SNAPSHOT
+
+# Warten auf "Started PetClinicApplication", Ctrl-C beendet nur die Log-Anzeige
+docker container logs -f petclinic
+
+# Im Browser: http://localhost:8080
+
+# Beweis, dass die Daten in Postgres liegen: die von der App angelegten Tabellen
+docker container run -i -t --rm --network petclinic-net postgres:17 psql -h petclinic-db -U petclinic -d petclinic -c '\dt'
+
+
+# === Walkthrough: Dem eingebauten DNS-Server zuschauen ===
+
+# ANSWER SECTION: A-Record für petclinic-db, SERVER: 127.0.0.11 ist Dockers eingebauter DNS-Server
+docker container run --rm --network petclinic-net nicolaka/netshoot dig petclinic-db
+
+# Aufgaben 4.1 bis 4.4: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 4.1 ---
+# Vorher im Browser unter http://localhost:8080 über "Find Owners" und "Add Owner" einen Owner anlegen
+docker container run -i -t --rm --network petclinic-net postgres:17 psql -h petclinic-db -U petclinic -d petclinic
+select * from owners;
+\q
+
+# --- Lösung 4.2 ---
+docker network inspect petclinic-net
+docker network inspect --format '{{json .Containers}}' petclinic-net
+
+# --- Lösung 4.3 ---
+# Keine Befehle, die Antwort ist ein Satz (siehe Kursskript)
+
+# --- Lösung 4.4 ---
+# Schlägt fehl, solange noch Container im Netzwerk hängen: has active endpoints
+docker network rm petclinic-net
+
+# Dank --rm sind die Container nach dem Stoppen auch entfernt
+docker container stop petclinic petclinic-db
+docker network rm test petclinic-net
+docker network ls
+docker container ls -a

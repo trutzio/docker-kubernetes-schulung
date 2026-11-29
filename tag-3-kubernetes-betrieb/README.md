@@ -4,6 +4,8 @@ Skripte und Quelltext-Dateien zu Tag 3, pro Kapitel ein Ordner, nummeriert nach 
 
 Referenzumgebung ist Debian 13 („Trixie") mit k3s und dem Stand von Ende Tag 2. Die Skripte sind dort in dieser Reihenfolge getestet, mit einer Ausnahme: `19-gitops-mit-flux/02-bootstrap-github.sh` braucht einen eigenen GitHub-Account und Token und wurde nicht ausgeführt.
 
+Zum Selbermachen liegt in jedem Kapitelordner eine `befehle.txt` mit den reinen Befehlen des Kapitels zum Kopieren, in der Reihenfolge des Kursskripts, die Lösungen am Ende der Datei (siehe [README](../README.md#befehle-zum-kopieren)). Dort bestätigst du `tofu apply` wie im Kapitel mit `yes`, und Commit, Push und `flux reconcile` stehen als einzelne Befehle da.
+
 So unterscheiden sich die Skripte vom Kapiteltext:
 
 1. `tofu apply` und `tofu destroy` laufen mit `-auto-approve`; im Kapitel bestätigst du den Plan mit `yes`.

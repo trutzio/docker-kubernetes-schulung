@@ -1,0 +1,166 @@
+# Kapitel 3: Docker Container
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Container bekommen feste Namen (wie in den Skripten), damit du keine Container-Id abtippen musst.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+
+
+# === Walkthrough: Lebenszyklus am nginx-Container ===
+
+docker container create --name lebenszyklus nginx:latest
+docker container ls
+docker container ls -a
+docker container start lebenszyklus
+docker container ls
+docker container logs lebenszyklus
+docker container stop lebenszyklus
+docker container ls
+docker container ls -a
+docker container rm lebenszyklus
+docker container ls -a
+
+# Aufgabe 3.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: docker container run ===
+
+# Läuft im Vordergrund und zeigt den Log, Ctrl-C stoppt den Container
+docker container run --name nginx-vordergrund nginx:latest
+
+docker container ls -a
+docker container start nginx-vordergrund
+docker container stop nginx-vordergrund
+
+# Ein NEUER Container im Hintergrund (detached mode)
+docker container run -d --name nginx-hintergrund nginx:latest
+docker container ls -a
+
+# Aufgabe 3.2: Lösung am Ende der Datei
+
+
+# === Walkthrough: Ports veröffentlichen ===
+
+docker container run -d -P --name nginx-zufallsport nginx:latest
+docker container ls
+
+# Den zufällig gewählten Host-Port anzeigen, dann im Browser: http://localhost:[port]
+docker container port nginx-zufallsport
+
+docker container run -d -p 8080:80 --name nginx-8080 nginx:latest
+
+# Im Browser: http://localhost:8080
+
+# Aufgabe 3.3: Lösung am Ende der Datei
+
+
+# === Walkthrough: In den Container hinein mit exec ===
+
+docker container exec nginx-zufallsport ls -la /usr/share/nginx/html
+
+# Interaktive Shell im Container, die folgenden Befehle laufen IM Container
+docker container exec -i -t nginx-zufallsport bash
+cd /usr/share/nginx/html
+echo '<p>Hello world!</p>' > test.html
+ls -la
+cat test.html
+exit
+
+# Im Browser: http://localhost:[port]/test.html (Port siehe docker container port nginx-zufallsport)
+
+# Aufgaben 3.4 und 3.5: Lösungen am Ende der Datei
+
+
+# === Walkthrough: Container konfigurieren mit Environment-Variablen ===
+
+# Aufgabe 3.6 kommt vor diesem Walkthrough: Lösung am Ende der Datei
+
+docker container run -d -p 5432:5432 --rm --name pgserver -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=testdb postgres:17
+docker container ls
+docker container inspect pgserver
+docker container inspect --format '{{json .Config.Env}}' pgserver
+
+# psql INNERHALB des Server-Containers, die folgenden zwei Befehle laufen in psql
+docker container exec -i -t pgserver psql -U postgres
+\l
+\q
+
+# Stoppen, dank --rm ist der Container danach auch entfernt
+docker container stop pgserver
+docker container ls -a
+
+# Aufgabe 3.7: Lösung am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 3.1 ---
+docker container run -d --name rmtest nginx:latest
+
+# Schlägt fehl: container is running: stop the container before removing or force remove
+docker container rm rmtest
+
+# Mit -f (force) wird in einem Schritt gestoppt und entfernt
+docker container rm -f rmtest
+docker container ls -a
+
+# --- Lösung 3.2 ---
+# Voraussetzung: Walkthrough docker container run
+docker container start nginx-vordergrund
+docker container ls
+docker container rm -f nginx-vordergrund nginx-hintergrund
+docker container ls -a
+
+# --- Lösung 3.3 ---
+# Ports 8081 und 8082, denn 8080 belegt noch nginx-8080 aus dem Walkthrough
+docker container run -d -p 8081:80 --name nginx-8081 nginx:latest
+docker container run -d -p 8082:80 --name nginx-8082 nginx:latest
+
+# Im Browser: http://localhost:8081 und http://localhost:8082
+
+# Derselbe Host-Port zweimal schlägt fehl: port is already allocated
+docker container run -d -p 8081:80 --name nginx-doppelt nginx:latest
+
+# Aufräumen (der fehlgeschlagene Container bleibt im Status Created liegen)
+docker container rm -f nginx-8081 nginx-8082 nginx-doppelt
+
+# --- Lösung 3.4 ---
+# Die Bash startet und beendet sich sofort wieder: ohne -i bekommt sie keine Eingabe
+docker container exec nginx-zufallsport bash
+
+# ls erwartet keine Eingabe, die Ausgabe erscheint direkt
+docker container exec nginx-zufallsport ls /usr/share/nginx/html
+
+# --- Lösung 3.5 ---
+docker container port nginx-zufallsport
+docker container stop nginx-zufallsport
+docker container start nginx-zufallsport
+
+# -P hat einen NEUEN Host-Port vergeben
+docker container port nginx-zufallsport
+
+# Im Browser: http://localhost:[neuer port]/test.html, die Datei ist noch da
+
+# --- Lösung 3.6 ---
+docker container run -d -P --name pg-ohne-passwort postgres:17
+
+# Status Exited
+docker container ls -a
+
+# Der Grund steht im Log: superuser password is not specified
+docker container logs pg-ohne-passwort
+
+# Mit Passwort startet Postgres durch (Ctrl-C beendet logs -f)
+docker container run -d -P --name pg-mit-passwort -e POSTGRES_PASSWORD=secret postgres:17
+docker container logs -f pg-mit-passwort
+
+# --- Lösung 3.7 ---
+docker container ls -a
+
+# -v entfernt die anonymen Volumes, die das Postgres-Image anlegt, gleich mit.
+# Container, die es bei dir nicht gibt, meldet Docker als "No such container", das ist in Ordnung.
+docker container rm -f -v lebenszyklus rmtest nginx-vordergrund nginx-hintergrund nginx-zufallsport nginx-8080 nginx-8081 nginx-8082 nginx-doppelt pg-ohne-passwort pg-mit-passwort pgserver
+docker container ls -a
+
+# Tipp für später: entfernt alle gestoppten Container auf einmal, mit Sicherheitsabfrage
+docker container prune

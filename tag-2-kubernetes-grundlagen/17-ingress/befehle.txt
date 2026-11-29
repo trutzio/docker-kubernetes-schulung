@@ -1,0 +1,75 @@
+# Kapitel 17: Ingress
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Manifeste aus dem Kursskript liegen fertig im Unterordner petclinic-k8s/:
+# der fertige Stack aus sieben Dateien, das Ziel von Tag 2.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Petclinic bekommt einen Hostnamen ===
+
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/17-ingress/petclinic-k8s
+
+# Der Service ohne type: LoadBalancer, also wieder ClusterIP
+cat petclinic-service.yaml
+kubectl apply -f petclinic-service.yaml
+kubectl get services
+
+cat petclinic-ingress.yaml
+kubectl apply -f petclinic-ingress.yaml
+kubectl get ingress
+
+# Im Browser: http://petclinic.localhost
+
+# Für den Hostnamen localhost gibt es keine Regel: 404 page not found
+curl -i http://localhost
+
+
+# === Walkthrough: Zwei Anwendungen, ein Eingang ===
+
+kubectl create deployment webserver --image=nginx
+kubectl expose deployment webserver --port=80
+kubectl create ingress webserver --class=traefik --rule="webserver.localhost/*=webserver:80"
+kubectl rollout status deployment/webserver
+kubectl get ingress
+
+# Im Browser: http://webserver.localhost und http://petclinic.localhost
+
+kubectl get ingress webserver -o yaml
+kubectl delete ingress,service,deployment webserver
+
+# Aufgaben 17.1 und 17.2: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 17.1 ---
+# Ohne passenden Hostnamen: 404
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1/
+
+# Mit dem Header Host: 200
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: petclinic.localhost' http://127.0.0.1/
+
+# --- Lösung 17.2 ---
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/17-ingress
+ls petclinic-k8s/
+kubectl exec petclinic-db-0 -- psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+
+# Alles löschen: der Namespace ist leer, nur der PVC bleibt
+kubectl delete -f petclinic-k8s/
+kubectl get all
+kubectl get pvc
+
+# Alles wieder anlegen, mit einem Befehl
+kubectl apply -f petclinic-k8s/
+kubectl rollout status statefulset/petclinic-db
+kubectl rollout status deployment/petclinic
+
+# Dieselbe Zahl wie vorher, Petclinic wieder unter http://petclinic.localhost
+kubectl exec petclinic-db-0 -- psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+kubectl get all,ingress,pvc

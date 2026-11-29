@@ -1,0 +1,79 @@
+# Kapitel 8: Docker Scout
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Voraussetzung: das CLI-Plugin docker scout (Debian 13: https://docs.docker.com/scout/install/),
+# docker login und petclinic:local aus dem Image-Kapitel.
+#
+# Deinen Docker-Hub-Namen einmal setzen (Beispiel ersetzen):
+DOCKERHUB_USER=dein-dockerhub-user
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Quickview: was steckt in unserem Petclinic-Image? ===
+
+docker scout version
+docker scout quickview petclinic:local
+docker scout cves petclinic:local
+docker scout recommendations petclinic:local
+
+# Aufgaben 8.1 und 8.2: Lösungen am Ende der Datei
+
+
+# === Walkthrough: Schwachstelle finden und beheben (Scout-Demo) ===
+
+# Das Demo-Projekt neben die Kapitelordner klonen (tag-1-docker/scout-demo-service, wie in den Skripten)
+cd $KURS_REPO/tag-1-docker
+git clone https://github.com/docker/scout-demo-service.git && cd scout-demo-service
+
+docker buildx build --tag $DOCKERHUB_USER/scout-demo:v1 .
+docker push $DOCKERHUB_USER/scout-demo:v1
+docker scout enroll $DOCKERHUB_USER
+docker scout repo enable --org $DOCKERHUB_USER $DOCKERHUB_USER/scout-demo
+
+# Im Browser: https://scout.docker.com
+
+# Analyse auf das Paket express filtern: Scout nennt die Fix-Version
+docker scout cves --only-package express $DOCKERHUB_USER/scout-demo:v1
+
+# Der Fix ist eine Zeile: express auf 4.17.3 anheben (im Editor oder mit diesem Befehl)
+sed -i 's/"express": "[^"]*"/"express": "4.17.3"/' package.json
+grep '"express"' package.json
+
+docker buildx build --push --tag $DOCKERHUB_USER/scout-demo:v2 .
+
+# Aufgabe 8.3: Lösung am Ende der Datei
+
+
+# === Walkthrough: Policies, SBOM und Provenance ===
+
+# Weiter im Ordner scout-demo-service
+docker scout config organization $DOCKERHUB_USER
+docker scout quickview
+
+# Typischer Verstoß: das Image läuft als Root. Fix: einen User anlegen und mit USER umschalten
+# (im Editor ans Ende der Dockerfile oder mit diesem Befehl)
+printf '\nRUN addgroup -S appuser && adduser -S -G appuser appuser\nUSER appuser\n' >> Dockerfile
+tail -n 5 Dockerfile
+
+# Voraussetzung für Attestations: der containerd image store
+docker buildx build --provenance=true --sbom=true --push --tag $DOCKERHUB_USER/scout-demo:v3 .
+docker scout quickview $DOCKERHUB_USER/scout-demo:v3
+
+
+# === Lösungen ===
+
+# --- Lösung 8.1 ---
+docker scout quickview petclinic:local
+docker scout recommendations petclinic:local
+
+# --- Lösung 8.2 ---
+docker scout sbom --format list petclinic:local
+docker scout sbom --format list petclinic:local | wc -l
+
+# --- Lösung 8.3 ---
+docker scout compare --to $DOCKERHUB_USER/scout-demo:v1 $DOCKERHUB_USER/scout-demo:v2

@@ -6,6 +6,8 @@ Referenzumgebung ist Debian 13 („Trixie"); dort sind die Skripte getestet (mit
 
 Aufruf jeweils direkt, zum Beispiel `./03-container/01-lebenszyklus-nginx.sh`. Die Skripte zeigen jeden Befehl an, bevor sie ihn ausführen (Zeilen mit `+`).
 
+Zum Selbermachen liegt in jedem Kapitelordner eine `befehle.txt` mit den reinen Befehlen des Kapitels zum Kopieren, in der Reihenfolge des Kursskripts und mit denselben Namen wie in den Skripten, die Lösungen am Ende der Datei (siehe [README](../README.md#befehle-zum-kopieren)).
+
 So unterscheiden sich die Skripte vom Kapiteltext:
 
 1. Container bekommen feste Namen statt `[container id]`, damit nichts abgetippt werden muss.
