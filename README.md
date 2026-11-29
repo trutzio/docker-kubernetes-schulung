@@ -10,5 +10,6 @@ Referenzumgebung ist Debian 13 („Trixie").
 | [tag-2-kubernetes-grundlagen](tag-2-kubernetes-grundlagen/README.md) | Skripte zu allen Walkthroughs und Lösungen (k3s), Kubernetes-Manifeste |
 | [tag-3-kubernetes-betrieb](tag-3-kubernetes-betrieb/README.md) | Skripte zu allen Walkthroughs und Lösungen, Helm-Chart, Manifeste für Flux, cert-manager und External Secrets, OpenTofu-Code |
 | [folien](folien/README.md) | Foliensammlung zum Workshop (Slidev), fertig als [PDF](folien/docker-kubernetes-folien.pdf) |
+| [skript](skript/README.md) | Das komplette Kursskript als A4-PDF im trutz.io Design: [Druckfassung](skript/docker-kubernetes-skript.pdf), [Bildschirmfassung](skript/docker-kubernetes-skript-bildschirm.pdf) |
 
 Die Ordner sind nach Kapiteln nummeriert, in der Reihenfolge des Kurses.
