@@ -25,5 +25,5 @@ Die reinen Befehle des Kapitels zum Kopieren, ohne Skriptlogik und in derselben 
 
 Hinweise:
 
-1. Referenzumgebung ist Debian 13 („Trixie"). Von `01` und `02` nur **einen** Weg ausführen; `02` entfernt die Pakete aus den Debian-Quellen vorher. Beide nehmen dich in die Gruppe `docker` auf, danach einmal ab- und wieder anmelden.
+1. Referenzumgebung ist Debian 13 („Trixie"), unter Windows in WSL (siehe [../00-wsl-debian](../00-wsl-debian/README.md)). Von `01` und `02` nur **einen** Weg ausführen; `02` entfernt die Pakete aus den Debian-Quellen vorher. Wie man den jeweiligen Weg wieder deinstalliert, steht als Kommentar oben in beiden Skripten und in der `befehle.txt`. Beide nehmen dich in die Gruppe `docker` auf, danach einmal ab- und wieder anmelden.
 2. `06` öffnet auf dem Cloud-Server den Port 2375 unverschlüsselt und unauthentifiziert für das ganze Netzwerk; das Skript fragt vorher nach. `08 tcp` lauscht nur auf `127.0.0.1`. Beide stellen nach Ctrl-C den Normalzustand wieder her.

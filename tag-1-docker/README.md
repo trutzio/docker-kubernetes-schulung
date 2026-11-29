@@ -34,6 +34,10 @@ Alle Dockerfiles und Compose-Dateien aus dem Kursskript, zeichengleich mit den C
 
 Die mehrzeiligen Shell-Befehle des Kurses stecken in den Skripten: die Einrichtung von `docker-ce` in `02-installation/02-linux-docker-ce.sh`, der `dockerd`-Aufruf aus Lösung 2.3 in `02-installation/06-aufgabe-2.3-dockerd-tcp.sh`.
 
+## 00 Vor dem Start: Debian 13 in WSL
+
+Siehe [00-wsl-debian/README.md](00-wsl-debian/README.md). Nur unter Windows nötig; das Prüfskript `00-wsl-debian/01-umgebung-pruefen.sh` passt für jede Arbeitsumgebung.
+
 ## 02 Docker Installation
 
 Siehe [02-installation/README.md](02-installation/README.md).

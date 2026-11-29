@@ -1,0 +1,63 @@
+# Vor dem Start: Debian 13 „Trixie" in WSL einrichten (Tag-1-Seite im Kursskript)
+#
+# Nur unter Windows nötig. Wer nativ unter Linux oder auf einem Cloud-Server arbeitet,
+# überspringt diese Datei.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Wo welcher Abschnitt läuft: die ersten Befehle in einer PowerShell unter Windows,
+# ab "In der Debian-Konsole" in Debian.
+
+
+# === In einer PowerShell als Administrator ===
+
+# WSL einschalten (ohne Distribution), danach Windows neu starten
+wsl --install --no-distribution
+
+# Ist WSL schon vorhanden: auf die aktuelle Version bringen
+wsl --update
+
+# Installierbare Distributionen anzeigen, Debian heißt dort "Debian"
+wsl --list --online
+
+# Debian installieren; beim ersten Start Benutzername und Passwort anlegen
+# (das Passwort ist später dein sudo-Passwort)
+wsl --install -d Debian
+
+# Bei Debian muss VERSION 2 stehen
+wsl --list --verbose
+
+# Nur falls dort eine 1 steht:
+# wsl --set-version Debian 2
+
+
+# === In der Debian-Konsole ===
+
+# Muss "trixie" zeigen
+grep VERSION_CODENAME /etc/os-release
+
+# Nur falls dort noch "bookworm" (Debian 12) steht: auf Debian 13 anheben
+# grep -rl bookworm /etc/apt/sources.list* | xargs sudo sed -i 's/bookworm/trixie/g'
+# sudo apt update && sudo apt full-upgrade
+
+# Muss "systemd" zeigen (k3s läuft an Tag 2 als systemd-Dienst)
+ps -p 1 -o comm=
+
+# Nur falls nicht: systemd einschalten, danach in der PowerShell "wsl --shutdown"
+# und Debian neu öffnen
+# printf '[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf
+
+# Werkzeuge, die der Kurs voraussetzt
+sudo apt update
+sudo apt install git curl
+
+# Begleitmaterial ins Linux-Home klonen (nicht unter /mnt/c: langsam, Ausführungsrechte gehen verloren)
+git clone https://github.com/trutzio/docker-kubernetes-schulung.git ~/docker-kubernetes-schulung
+
+# Dienste in WSL erreicht der Windows-Browser unter http://localhost:[port]
+
+# Ist Docker Desktop installiert: unter Settings, Resources, WSL Integration
+# die Integration für Debian ausschalten, sonst spricht docker in Debian
+# mit dem Daemon von Docker Desktop. Docker selbst kommt im Installations-Kapitel.
+
+# Zum Schluss alles prüfen
+cd ~/docker-kubernetes-schulung/tag-1-docker/00-wsl-debian
+./01-umgebung-pruefen.sh
