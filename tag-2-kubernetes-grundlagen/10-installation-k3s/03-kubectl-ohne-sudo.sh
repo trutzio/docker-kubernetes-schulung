@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Walkthrough: kubectl ohne sudo
-# Voraussetzung: 01-k3s-installieren.sh
+# Voraussetzung: 01-k3s-installieren.sh und 02-kubectl-installieren.sh
 set -euo pipefail
 
-echo "### Ohne sudo und ohne eigene kubeconfig schlägt kubectl fehl: permission denied"
+echo "### Ohne eigene kubeconfig schlägt kubectl fehl: connection to the server localhost:8080 was refused"
 (set -x; env -u KUBECONFIG kubectl get nodes) || true
 echo
 
@@ -15,7 +15,7 @@ sudo chown "$(id -un)": ~/.kube/config
 chmod 600 ~/.kube/config
 set +x
 
-# KUBECONFIG dauerhaft setzen: das kubectl von k3s liest sonst weiter die Systemdatei
+# KUBECONFIG dauerhaft setzen: macht es eindeutig, auch für Helm, Flux und k3s kubectl (das sonst die Systemdatei liest)
 if ! grep -q 'KUBECONFIG=~/.kube/config' ~/.bashrc 2> /dev/null; then
   echo "+ echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc"
   echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc
