@@ -2,7 +2,7 @@
 
 Skripte und Manifeste zu Tag 2, pro Kapitel ein Ordner, nummeriert nach der laufenden Kapitelnummer des Kurses. Kapitel 9 (Kubernetes Architektur) kommt ohne Befehle aus und hat deshalb keinen Ordner.
 
-Referenzumgebung ist Debian 13 („Trixie") mit k3s. Die Skripte sind dort in dieser Reihenfolge getestet, von der Installation von k3s bis zum fertigen Stack.
+Referenzumgebung ist Debian 13 („Trixie") mit k3s. Die Skripte sind dort in dieser Reihenfolge getestet, von der Installation von k3s bis zum fertigen Stack. Ausnahme: `10-installation-k3s/02-kubectl-installieren.sh` ist nachträglich ergänzt und noch nicht auf der Referenzumgebung gelaufen.
 
 Aufruf jeweils direkt, zum Beispiel `./11-pods/01-erster-pod.sh`. Die Skripte zeigen jeden Befehl an, bevor sie ihn ausführen (Zeilen mit `+`).
 
@@ -45,12 +45,13 @@ Der fertige Stack startet mit `kubectl apply -f 17-ingress/petclinic-k8s/`.
 | Skript | Abschnitt im Kapitel |
 | --- | --- |
 | `01-k3s-installieren.sh` | k3s installieren |
-| `02-kubectl-ohne-sudo.sh` | kubectl ohne sudo (danach `source ~/.bashrc` oder neue Shell) |
-| `03-rundgang.sh` | Ein erster Rundgang durch den Cluster |
-| `04-namespace.sh` | Ein eigener Namespace |
-| `05-aufgabe-10.1-versionen.sh` | Lösung 10.1 |
-| `06-aufgabe-10.2-dns-server.sh` | Lösung 10.2 |
-| `07-aufgabe-10.3-cluster-stoppen.sh` | Lösung 10.3 |
+| `02-kubectl-installieren.sh` | kubectl installieren (offizieller Client in der Version von k3s) |
+| `03-kubectl-ohne-sudo.sh` | kubectl ohne sudo (danach `source ~/.bashrc` oder neue Shell) |
+| `04-rundgang.sh` | Ein erster Rundgang durch den Cluster |
+| `05-namespace.sh` | Ein eigener Namespace |
+| `06-aufgabe-10.1-versionen.sh` | Lösung 10.1 |
+| `07-aufgabe-10.2-dns-server.sh` | Lösung 10.2 |
+| `08-aufgabe-10.3-cluster-stoppen.sh` | Lösung 10.3 |
 
 ## 11 Pods
 
