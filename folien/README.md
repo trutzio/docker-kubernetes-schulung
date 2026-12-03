@@ -2,7 +2,7 @@
 
 Die Foliensammlung zum Workshop „Docker und Kubernetes Grundlagen", gebaut mit [Slidev](https://sli.dev). Die Folien sind kein Abbild des Kursskripts, sondern die Bilder, die beim freien Erklären an der Wand stehen: wenig Text, Grafiken, die sich Schritt für Schritt aufbauen.
 
-Das fertige PDF liegt daneben: [docker-kubernetes-folien.pdf](docker-kubernetes-folien.pdf).
+Das fertige PDF liegt daneben: [docker-kubernetes-folien.pdf](docker-kubernetes-folien.pdf). Eine PowerPoint-Fassung im ppedv-Design lässt sich daraus erzeugen, siehe [ppedv/README.md](ppedv/README.md).
 
 ## Was ist Slidev?
 
