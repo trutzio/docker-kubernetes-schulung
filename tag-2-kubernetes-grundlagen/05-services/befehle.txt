@@ -1,0 +1,89 @@
+# Kapitel 5: Services
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Manifeste aus dem Kursskript liegen fertig in diesem Ordner:
+#   petclinic-service-clusterip.yaml   erster Stand von petclinic-service.yaml (ClusterIP)
+#   petclinic-k8s/                     Stand am Kapitelende (vier Dateien, Service mit type: LoadBalancer)
+# Voraussetzung: das Deployment petclinic aus dem Kapitel Deployments und ReplicaSets.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Ein Service für Petclinic ===
+
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/05-services
+cat petclinic-service-clusterip.yaml
+kubectl apply -f petclinic-service-clusterip.yaml
+kubectl get services
+kubectl get endpointslices
+
+# Namensauflösung sichtbar machen: A-Record auf die CLUSTER-IP
+kubectl run netshoot --rm -i --restart=Never --image=nicolaka/netshoot -- dig petclinic.petclinic.svc.cluster.local
+
+# Die Petclinic aus dem Cluster heraus über den kurzen Servicenamen aufrufen: 200
+kubectl run netshoot --rm -i --restart=Never --image=nicolaka/netshoot -- curl -s -o /dev/null -w '%{http_code}\n' http://petclinic:8080
+
+
+# === Walkthrough: Journey-Moment: Petclinic trifft Postgres ===
+
+cd petclinic-k8s
+cat petclinic-db-deployment.yaml
+cat petclinic-db-service.yaml
+kubectl apply -f petclinic-db-deployment.yaml -f petclinic-db-service.yaml
+kubectl rollout status deployment/petclinic-db
+
+# Das Deployment mit den vier Variablen
+cat petclinic-deployment.yaml
+kubectl apply -f petclinic-deployment.yaml
+kubectl rollout status deployment/petclinic
+kubectl get pods
+
+# Die Tabellen, die Petclinic beim Start angelegt hat
+kubectl exec deployment/petclinic-db -- psql -U petclinic -d petclinic -c '\dt'
+
+
+# === Walkthrough: Von außen erreichbar ===
+
+# Weiter im Ordner petclinic-k8s: der Service mit type: LoadBalancer
+cat petclinic-service.yaml
+kubectl apply -f petclinic-service.yaml
+kubectl get services
+kubectl get pods -n kube-system | grep svclb
+
+# Im Browser: http://localhost:8080, ohne Port-Forwarding
+
+# Der NodePort (die zweite Zahl bei PORT(S)), dann im Browser: http://localhost:[nodeport]
+kubectl get service petclinic -o jsonpath='{.spec.ports[0].nodePort}'
+
+# Aufgaben 5.1 bis 5.3: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 5.1 ---
+# Vorher im Browser über "Find Owners" und "Add Owner" einen Owner anlegen
+kubectl exec deployment/petclinic-db -- psql -U petclinic -d petclinic -c 'select * from owners;'
+
+# --- Lösung 5.2 ---
+kubectl get endpointslices
+
+# Einen der Petclinic-Pods löschen (entspricht kubectl delete pod [pod name])
+kubectl delete $(kubectl get pods -l app=petclinic -o name | head -n 1)
+kubectl rollout status deployment/petclinic
+kubectl get endpointslices
+
+# --- Lösung 5.3 ---
+kubectl exec deployment/petclinic-db -- psql -U petclinic -d petclinic -c 'select count(*) from owners;'
+kubectl delete pod -l app=petclinic-db
+kubectl rollout status deployment/petclinic-db
+
+# Did not find any relations: die Datenbank ist leer
+kubectl exec deployment/petclinic-db -- psql -U petclinic -d petclinic -c '\dt'
+
+# App-Pods neu starten: sie legen Tabellen und Beispieldaten wieder an, eigene Owner bleiben verloren
+kubectl rollout restart deployment/petclinic
+kubectl rollout status deployment/petclinic

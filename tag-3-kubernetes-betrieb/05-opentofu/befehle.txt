@@ -1,0 +1,103 @@
+# Kapitel 5: Infrastruktur als Code mit OpenTofu
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Datei main.tf aus dem Kursskript liegt fertig im Unterordner tofu-demo/.
+# tofu apply und tofu destroy zeigen den Plan und fragen nach: mit yes bestätigen.
+# Die Dozenten-Demo "Ein Cluster in der Cloud" hat keine Befehle zum Kopieren,
+# sie braucht ein Konto bei einem Cloud-Anbieter.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: OpenTofu installieren ===
+
+cd ~
+curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o install-opentofu.sh
+
+# Erst ansehen, dann ausführen
+less install-opentofu.sh
+
+chmod +x install-opentofu.sh
+./install-opentofu.sh --install-method deb
+rm install-opentofu.sh
+tofu version
+
+
+# === Walkthrough: Eine Umgebung aus Code ===
+
+cd $KURS_REPO/tag-3-kubernetes-betrieb/05-opentofu/tofu-demo
+cat main.tf
+tofu init
+tofu plan
+
+# Mit yes bestätigen
+tofu apply
+
+kubectl get pods,ingress,configmap -n tofu-demo
+
+# Im Browser: http://podinfo.localhost
+curl -s http://podinfo.localhost | grep message
+
+tofu state list
+
+# Aufgabe 5.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Ändern, Abweichungen und Abbau ===
+
+# 2 to change, mit yes bestätigen
+tofu apply -var 'gruss=Willkommen im Kurs'
+curl -s http://podinfo.localhost | grep message
+
+# Eine Änderung an OpenTofu vorbei
+kubectl -n tofu-demo patch configmap gruss --type merge -p '{"data":{"GRUSS":"von Hand geändert"}}'
+
+# tofu plan bemerkt die Abweichung
+tofu plan -var 'gruss=Willkommen im Kurs'
+
+# Den Stand aus dem Code wiederherstellen, mit yes bestätigen
+tofu apply -var 'gruss=Willkommen im Kurs'
+kubectl -n tofu-demo get configmap gruss -o jsonpath='{.data.GRUSS}'
+
+# Alles wieder abbauen, mit yes bestätigen
+tofu destroy
+kubectl get namespace tofu-demo
+
+# Aufgabe 5.2: Lösung am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 5.1 ---
+# Im Ordner tofu-demo, die Umgebung muss laufen (sonst vorher tofu apply)
+tofu state list
+tofu state show kubernetes_config_map_v1.gruss
+tofu graph
+tofu graph | grep -- '->'
+
+# Der State liegt als Datei terraform.tfstate neben main.tf und gehört nicht ins Repository
+ls -la
+
+# Aufräumen, mit yes bestätigen
+tofu destroy
+
+# --- Lösung 5.2 ---
+# Im Ordner tofu-demo. Umgebung wieder anlegen, mit yes bestätigen
+tofu apply
+
+kubectl delete ingress podinfo -n tofu-demo
+
+# http://podinfo.localhost liefert jetzt 404 page not found
+
+# 1 to add
+tofu plan
+
+# Nur der Ingress wird neu angelegt, mit yes bestätigen
+tofu apply
+
+# Abbauen, mit yes bestätigen
+tofu destroy

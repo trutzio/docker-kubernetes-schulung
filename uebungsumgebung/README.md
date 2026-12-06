@@ -29,7 +29,7 @@ Danach ein neues PowerShell-Fenster öffnen und mit `tofu version` prüfen.
 
 ### Linux (Debian 13)
 
-Mit dem offiziellen Installationsskript als Debian-Paket, wie in Kapitel 22 ([01-opentofu-installieren.sh](../tag-3-kubernetes-betrieb/22-opentofu/01-opentofu-installieren.sh)):
+Mit dem offiziellen Installationsskript als Debian-Paket, wie im OpenTofu-Kapitel von Tag 3 ([01-opentofu-installieren.sh](../tag-3-kubernetes-betrieb/05-opentofu/01-opentofu-installieren.sh)):
 
 ```sh
 curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o install-opentofu.sh

@@ -9,7 +9,7 @@ import { finde, kapitelNr, zweistellig } from '../components/kurs.js'
 
 const { $frontmatter } = useSlideContext()
 const nr = computed(() => kapitelNr($frontmatter.kapitel))
-const ort = computed(() => finde(nr.value))
+const ort = computed(() => finde($frontmatter.kapitel))
 </script>
 
 <template>

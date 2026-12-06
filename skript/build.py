@@ -127,9 +127,9 @@ def kurzbeschreibungen():
     if not KURS_JS.exists():
         return {}, {}
     js = KURS_JS.read_text(encoding="utf-8")
-    kern = {
-        int(nr): k
-        for nr, k in re.findall(r"\{ nr: (\d+), titel: '[^']*', kern: '([^']*)' \}", js)
+    kern = {  # nach Titel, denn die Kapitelnummer zaehlt in jedem Tag ab 1
+        titel: k
+        for titel, k in re.findall(r"\{ nr: \d+, titel: '([^']*)', kern: '([^']*)' \}", js)
     }
     ziel = {
         int(nr): z
@@ -818,14 +818,13 @@ def bauen(vault, theme_name, ziel, stand):
     kern, ziele = kurzbeschreibungen()
     obsidian = Obsidian(vault, mermaid_renderer(p, theme_name))
 
-    tage_info, nr = [], 0
+    tage_info = []
     for t, (tag_datei, kapitel_namen) in enumerate(gliederung(vault), start=1):
         name = tag_datei.split(" ", 2)[2] if tag_datei.count(" ") >= 2 else tag_datei
         kapitel = []
-        for k_name in kapitel_namen:
-            nr += 1
-            kapitel.append({"nr": nr, "titel": k_name, "kern": kern.get(nr, ""),
-                            "id": f"kap-{nr}", "datei": vault / f"{k_name}.md"})
+        for nr, k_name in enumerate(kapitel_namen, start=1):  # jeder Tag zaehlt ab 1
+            kapitel.append({"nr": nr, "titel": k_name, "kern": kern.get(k_name, ""),
+                            "id": f"kap-{t}-{nr}", "datei": vault / f"{k_name}.md"})
         tage_info.append({"nr": t, "name": name, "ziel": ziele.get(t, ""), "id": f"tag-{t}",
                           "datei": vault / f"{tag_datei}.md", "kapitel": kapitel})
 
@@ -840,7 +839,7 @@ def bauen(vault, theme_name, ziel, stand):
         teile.append(tagseite(tag, fragment(tag["datei"], f"t{tag['nr']}-")))
         for k in tag["kapitel"]:
             print(f"    {k['nr']:2d} {k['titel']}", file=sys.stderr)
-            teile.append(kapitelseite(k, tag, fragment(k["datei"], f"k{k['nr']}-")))
+            teile.append(kapitelseite(k, tag, fragment(k["datei"], f"k{tag['nr']}-{k['nr']}-")))
     teile.append(schlussseite(p).replace('<section class="schluss">',
                                          '<section class="schluss" id="schluss" data-kolumne="Nach dem Workshop">'))
 
