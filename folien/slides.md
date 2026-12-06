@@ -793,11 +793,11 @@ tag: 2
 
 ---
 layout: lektion
-kapitel: 9 · Kubernetes Architektur
+kapitel: 1 · Kubernetes Architektur
 ---
 
 ---
-kapitel: 9 · Kubernetes Architektur
+kapitel: 1 · Kubernetes Architektur
 ---
 
 ## Control Plane und Nodes
@@ -833,7 +833,7 @@ Alles läuft über den API-Server, auch kubectl spricht nur mit ihm. [klick] Hin
 -->
 
 ---
-kapitel: 9 · Kubernetes Architektur
+kapitel: 1 · Kubernetes Architektur
 ---
 
 ## Soll und Ist: der Regelkreis
@@ -862,7 +862,7 @@ Kubernetes ist deklarativ, wie Compose. Du beschreibst den Sollzustand: drei Pod
 -->
 
 ---
-kapitel: 9 · Kubernetes Architektur
+kapitel: 1 · Kubernetes Architektur
 ---
 
 ## Von der `compose.yaml` zu Kubernetes-Objekten
@@ -883,11 +883,11 @@ Die Bausteine von gestern finden sich alle wieder, nur feiner geschnitten. [klic
 
 ---
 layout: lektion
-kapitel: 10 · Installation k3s und kubectl
+kapitel: 2 · Installation k3s und kubectl
 ---
 
 ---
-kapitel: 10 · Installation k3s und kubectl
+kapitel: 2 · Installation k3s und kubectl
 ---
 
 ## k3s: ein ganzer Cluster in einem Prozess
@@ -920,7 +920,7 @@ k3s packt einen kompletten Kubernetes-Cluster in ein einziges Programm. [klick] 
 -->
 
 ---
-kapitel: 10 · Installation k3s und kubectl
+kapitel: 2 · Installation k3s und kubectl
 ---
 
 ## kubectl, Kontext und Namespace
@@ -948,11 +948,11 @@ kubectl ist wieder nur ein Client. [klick] Wohin er spricht, steht in der kubeco
 
 ---
 layout: lektion
-kapitel: 11 · Pods
+kapitel: 3 · Pods
 ---
 
 ---
-kapitel: 11 · Pods
+kapitel: 3 · Pods
 ---
 
 ## Der Pod: eine Hülle um Container
@@ -976,7 +976,7 @@ Kubernetes startet nie einen nackten Container, sondern immer einen Pod drumheru
 -->
 
 ---
-kapitel: 11 · Pods
+kapitel: 3 · Pods
 ---
 
 ## Das eigene Image in den Cluster bringen
@@ -1000,7 +1000,7 @@ Unser Image von Tag 1 liegt im Image Store von Docker. [klick] k3s hat aber sein
 -->
 
 ---
-kapitel: 11 · Pods
+kapitel: 3 · Pods
 ---
 
 ## Wenn ein Pod abstürzt
@@ -1035,11 +1035,11 @@ Der Container im Pod startet. [klick] Und stürzt ab, zum Beispiel weil die Date
 
 ---
 layout: lektion
-kapitel: 12 · Deployments und ReplicaSets
+kapitel: 4 · Deployments und ReplicaSets
 ---
 
 ---
-kapitel: 12 · Deployments und ReplicaSets
+kapitel: 4 · Deployments und ReplicaSets
 ---
 
 ## Selbstheilung
@@ -1059,7 +1059,7 @@ Das Deployment legt ein ReplicaSet an, das ReplicaSet hält genau drei Pods am L
 -->
 
 ---
-kapitel: 12 · Deployments und ReplicaSets
+kapitel: 4 · Deployments und ReplicaSets
 ---
 
 ## Rolling Update
@@ -1081,11 +1081,11 @@ Ein neues Image im Deployment: Kubernetes legt ein zweites ReplicaSet an. [klick
 
 ---
 layout: lektion
-kapitel: 13 · Services
+kapitel: 5 · Services
 ---
 
 ---
-kapitel: 13 · Services
+kapitel: 5 · Services
 ---
 
 ## Eine stabile Adresse für flüchtige Pods
@@ -1097,7 +1097,7 @@ Wir beschreiben nur den Sollzustand: ein Deployment mit drei Replicas. [klick] D
 -->
 
 ---
-kapitel: 13 · Services
+kapitel: 5 · Services
 ---
 
 ## Von innen und von außen
@@ -1129,11 +1129,11 @@ Der Petclinic-Service verteilt auf die App-Pods. [klick] Die Datenbank bekommt e
 
 ---
 layout: lektion
-kapitel: 14 · ConfigMaps und Secrets
+kapitel: 6 · ConfigMaps und Secrets
 ---
 
 ---
-kapitel: 14 · ConfigMaps und Secrets
+kapitel: 6 · ConfigMaps und Secrets
 ---
 
 ## Konfiguration raus aus dem Deployment
@@ -1159,7 +1159,7 @@ Bisher standen die Umgebungsvariablen direkt im Deployment. [klick] Einstellunge
 -->
 
 ---
-kapitel: 14 · ConfigMaps und Secrets
+kapitel: 6 · ConfigMaps und Secrets
 ---
 
 ## Ein Secret ist nicht verschlüsselt
@@ -1182,11 +1182,11 @@ Im Secret steht das Passwort base64-kodiert. [klick] Ein Befehl, und es steht im
 
 ---
 layout: lektion
-kapitel: 15 · Persistent Volumes und StatefulSets
+kapitel: 7 · Persistent Volumes und StatefulSets
 ---
 
 ---
-kapitel: 15 · Persistent Volumes und StatefulSets
+kapitel: 7 · Persistent Volumes und StatefulSets
 ---
 
 ## Speicher anfordern statt mitbringen
@@ -1215,7 +1215,7 @@ Der Pod soll Daten behalten. [klick] Er fordert per PersistentVolumeClaim Speich
 -->
 
 ---
-kapitel: 15 · Persistent Volumes und StatefulSets
+kapitel: 7 · Persistent Volumes und StatefulSets
 ---
 
 ## StatefulSet: stabile Namen, eigener Speicher
@@ -1242,11 +1242,11 @@ Pods eines Deployments sind austauschbar, mit zufälligen Namen. Für eine App g
 
 ---
 layout: lektion
-kapitel: 16 · Probes und Ressourcen
+kapitel: 8 · Probes und Ressourcen
 ---
 
 ---
-kapitel: 16 · Probes und Ressourcen
+kapitel: 8 · Probes und Ressourcen
 ---
 
 ## Drei Fragen an die Anwendung
@@ -1273,7 +1273,7 @@ Spring Boot braucht ein paar Sekunden zum Starten. Die startupProbe gibt ihm Zei
 -->
 
 ---
-kapitel: 16 · Probes und Ressourcen
+kapitel: 8 · Probes und Ressourcen
 ---
 
 ## Requests und Limits
@@ -1305,11 +1305,11 @@ Wie viel Speicher bekommt ein Pod? [klick] requests: das ist garantiert, und dan
 
 ---
 layout: lektion
-kapitel: 17 · Ingress
+kapitel: 9 · Ingress
 ---
 
 ---
-kapitel: 17 · Ingress
+kapitel: 9 · Ingress
 ---
 
 ## Ein Eingang mit Hostnamen
@@ -1338,7 +1338,7 @@ Bisher hatte jede App ihren eigenen LoadBalancer-Port. [klick] Mit Ingress gibt 
 -->
 
 ---
-kapitel: 17 · Ingress
+kapitel: 9 · Ingress
 ---
 
 ## Zwei Anwendungen, ein Eingang
@@ -1365,7 +1365,7 @@ Petclinic läuft hinter Traefik. [klick] Eine zweite Anwendung, ein nginx-Webser
 -->
 
 ---
-kapitel: 17 · Ingress
+kapitel: 9 · Ingress
 ---
 
 ## Das Ziel von Tag 2: der Stack aus sieben Dateien
@@ -1409,11 +1409,11 @@ tag: 3
 
 ---
 layout: lektion
-kapitel: 18 · Helm
+kapitel: 1 · Helm
 ---
 
 ---
-kapitel: 18 · Helm
+kapitel: 1 · Helm
 ---
 
 ## Ein Chart: Vorlagen plus Werte
@@ -1443,7 +1443,7 @@ Helm ist der Paketmanager für Kubernetes, wie apt für Debian. Ein Chart enthä
 -->
 
 ---
-kapitel: 18 · Helm
+kapitel: 1 · Helm
 ---
 
 ## Ändern und zurückrollen
@@ -1470,11 +1470,11 @@ Revision 1: der Chart mit Standardwerten. [klick] Ein Upgrade mit anderem Wert: 
 
 ---
 layout: lektion
-kapitel: 19 · GitOps mit Flux
+kapitel: 2 · GitOps mit Flux
 ---
 
 ---
-kapitel: 19 · GitOps mit Flux
+kapitel: 2 · GitOps mit Flux
 ---
 
 ## Gezogen statt geschoben
@@ -1501,7 +1501,7 @@ Bisher schieben wir: ein Laptop oder eine Pipeline ruft kubectl apply auf und br
 -->
 
 ---
-kapitel: 19 · GitOps mit Flux
+kapitel: 2 · GitOps mit Flux
 ---
 
 ## Von `git push` zum laufenden Stack
@@ -1533,7 +1533,7 @@ Wir ändern etwas und pushen ins Repository. [klick] Der source-controller holt 
 -->
 
 ---
-kapitel: 19 · GitOps mit Flux
+kapitel: 2 · GitOps mit Flux
 ---
 
 ## Änderungen von Hand halten nicht
@@ -1562,11 +1562,11 @@ In Git stehen zwei Replicas, im Cluster laufen zwei Pods. [klick] Jemand skalier
 
 ---
 layout: lektion
-kapitel: 20 · cert-manager
+kapitel: 3 · cert-manager
 ---
 
 ---
-kapitel: 20 · cert-manager
+kapitel: 3 · cert-manager
 ---
 
 ## Zertifikate ohne Handarbeit
@@ -1597,7 +1597,7 @@ Let's Encrypt braucht einen öffentlichen Hostnamen, petclinic.localhost ist kei
 -->
 
 ---
-kapitel: 20 · cert-manager
+kapitel: 3 · cert-manager
 ---
 
 ## Wem vertraut der Browser?
@@ -1625,11 +1625,11 @@ Ein Zertifikat ist nur so gut wie die CA, die es unterschreibt. [klick] Unsere K
 
 ---
 layout: lektion
-kapitel: 21 · External Secrets
+kapitel: 4 · External Secrets
 ---
 
 ---
-kapitel: 21 · External Secrets
+kapitel: 4 · External Secrets
 ---
 
 ## Das Passwort kommt aus OpenBao
@@ -1659,7 +1659,7 @@ Das Passwort liegt in OpenBao, dem offenen Fork von Vault. [klick] Der External 
 -->
 
 ---
-kapitel: 21 · External Secrets
+kapitel: 4 · External Secrets
 ---
 
 ## Was in Git steht, vorher und nachher
@@ -1679,16 +1679,16 @@ kapitel: 21 · External Secrets
 </Diagramm>
 
 <!--
-Vorher stand das Passwort, Base64-kodiert, in einer Datei im GitOps-Repository: in jedem Klon und für immer in der Historie. [klick] Nachher steht dort nur ein Verweis. [klick] Das Passwort selbst lebt nur in OpenBao. Das trennt Verantwortung, und Rotation geht ohne Commit. Aber Achtung: was einmal in der Git-Historie war, ist nicht weg, das zeigt Aufgabe 21.2.
+Vorher stand das Passwort, Base64-kodiert, in einer Datei im GitOps-Repository: in jedem Klon und für immer in der Historie. [klick] Nachher steht dort nur ein Verweis. [klick] Das Passwort selbst lebt nur in OpenBao. Das trennt Verantwortung, und Rotation geht ohne Commit. Aber Achtung: was einmal in der Git-Historie war, ist nicht weg, das zeigt Aufgabe 4.2.
 -->
 
 ---
 layout: lektion
-kapitel: 22 · Infrastruktur als Code mit OpenTofu
+kapitel: 5 · Infrastruktur als Code mit OpenTofu
 ---
 
 ---
-kapitel: 22 · Infrastruktur als Code mit OpenTofu
+kapitel: 5 · Infrastruktur als Code mit OpenTofu
 ---
 
 ## plan, dann apply
@@ -1719,7 +1719,7 @@ Infrastruktur als Code: die Umgebung steht als Text im Repository. [klick] tofu 
 -->
 
 ---
-kapitel: 22 · Infrastruktur als Code mit OpenTofu
+kapitel: 5 · Infrastruktur als Code mit OpenTofu
 ---
 
 ## Wer macht was?
@@ -1744,11 +1744,11 @@ OpenTofu baut die Plattform: Server, Cluster und die Grundausstattung. [klick] F
 
 ---
 layout: lektion
-kapitel: 23 · Fazit
+kapitel: 6 · Fazit
 ---
 
 ---
-kapitel: 23 · Fazit
+kapitel: 6 · Fazit
 ---
 
 ## Die Reise im Rückblick
@@ -1781,7 +1781,7 @@ Wir haben mit einem einzelnen docker run angefangen. [klick] Dann der Stack in e
 -->
 
 ---
-kapitel: 23 · Fazit
+kapitel: 6 · Fazit
 ---
 
 ## Was passiert bei einer Abweichung?
@@ -1807,7 +1807,7 @@ Die Frage, an der man die drei Tage am besten sieht: was passiert, wenn die Wirk
 -->
 
 ---
-kapitel: 23 · Fazit
+kapitel: 6 · Fazit
 ---
 
 ## Offen auf beiden Säulen

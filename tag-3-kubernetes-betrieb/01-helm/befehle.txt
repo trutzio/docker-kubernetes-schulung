@@ -1,0 +1,104 @@
+# Kapitel 1: Helm
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Der fertige Chart aus dem Kursskript liegt im Unterordner petclinic-chart/
+# (Chart.yaml, values.yaml und sieben Templates). Im Kapitel entsteht er aus den Manifesten von Tag 2.
+# Voraussetzung: der Stack von Tag 2 läuft (tag-2-kubernetes-grundlagen/09-ingress/petclinic-k8s).
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Helm installieren und ein fremder Chart ===
+
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+helm version
+helm list -A
+
+helm install podinfo oci://ghcr.io/stefanprodan/charts/podinfo --namespace demo --create-namespace
+kubectl get all -n demo
+helm show values oci://ghcr.io/stefanprodan/charts/podinfo
+helm upgrade podinfo oci://ghcr.io/stefanprodan/charts/podinfo -n demo --set replicaCount=2
+kubectl get pods -n demo
+helm history podinfo -n demo
+
+# Aufräumen
+helm uninstall podinfo -n demo
+kubectl delete namespace demo
+
+
+# === Walkthrough: Journey-Moment: Petclinic wird zum Chart ===
+
+cd $KURS_REPO/tag-3-kubernetes-betrieb/01-helm
+
+# Im Kapitel legst du den Chart selbst an, neben deinem Ordner petclinic-k8s:
+#   mkdir -p petclinic-chart/templates
+#   cp petclinic-k8s/*.yaml petclinic-chart/templates/
+# und ersetzt dann die Stellen aus dem Kursskript durch Platzhalter.
+# Hier liegt der fertige Chart schon bereit:
+ls -R petclinic-chart
+cat petclinic-chart/Chart.yaml
+cat petclinic-chart/values.yaml
+grep -rn '{{' petclinic-chart/templates
+
+helm lint petclinic-chart
+helm template petclinic petclinic-chart
+helm template petclinic petclinic-chart | grep -E 'replicas:|image:|host:|password:|storage:'
+
+# Der Wechsel: den Stack von Tag 2 entfernen, der PVC data-petclinic-db-0 mit den Daten bleibt
+kubectl delete -f ../../tag-2-kubernetes-grundlagen/09-ingress/petclinic-k8s/
+
+helm install petclinic petclinic-chart
+kubectl rollout status statefulset/petclinic-db
+kubectl rollout status deployment/petclinic
+helm list
+kubectl get pods
+
+# Im Browser: http://petclinic.localhost, die Owner von gestern sind noch da
+
+
+# === Walkthrough: Ändern und zurückrollen ===
+
+helm upgrade petclinic petclinic-chart --set replicaCount=2
+kubectl get deployment petclinic
+helm get values petclinic
+helm history petclinic
+
+helm rollback petclinic 1
+kubectl get deployment petclinic
+helm history petclinic
+
+helm package petclinic-chart
+ls -l petclinic-0.1.0.tgz
+
+# Aufgaben 1.1 und 1.2: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 1.1 ---
+helm install petclinic-test petclinic-chart --namespace test --create-namespace --set replicaCount=1 --set ingress.host=test.localhost
+kubectl get pods -n test
+
+# Im Browser: http://test.localhost (leere Datenbank) und http://petclinic.localhost
+
+# Aufräumen: mit dem Namespace verschwindet auch der PVC der Test-Datenbank
+helm uninstall petclinic-test -n test
+kubectl delete namespace test
+
+# --- Lösung 1.2 ---
+# Die Version in Chart.yaml erhöhen (im Editor oder mit diesem Befehl)
+sed -i 's/^version: 0.1.0$/version: 0.2.0/' petclinic-chart/Chart.yaml
+cat petclinic-chart/Chart.yaml
+
+helm upgrade petclinic petclinic-chart
+
+# Spalte CHART: petclinic-0.2.0
+helm list
+helm history petclinic
+
+# Die Datei im Repository wieder auf den Stand des Kursskripts bringen
+git checkout petclinic-chart/Chart.yaml

@@ -1,0 +1,97 @@
+# Kapitel 6: ConfigMaps und Secrets
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Die Manifeste aus dem Kursskript liegen fertig im Unterordner petclinic-k8s/
+# (Stand am Kapitelende: sechs Dateien).
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Einstellungen in die ConfigMap ===
+
+cd $KURS_REPO/tag-2-kubernetes-grundlagen/06-configmaps-und-secrets/petclinic-k8s
+cat petclinic-config.yaml
+kubectl apply -f petclinic-config.yaml
+kubectl get configmap petclinic-config -o yaml
+
+
+# === Walkthrough: Das Passwort ins Secret ===
+
+# -n ist wichtig: ohne es kodiert echo den Zeilenumbruch mit
+echo -n 'petclinic' | base64
+
+cat petclinic-secret.yaml
+kubectl apply -f petclinic-secret.yaml
+
+# Zeigt nur Schlüssel und Länge, nicht den Wert
+kubectl describe secret petclinic-secret
+
+# Trotzdem im Klartext lesbar: Base64 schützt nichts
+kubectl get secret petclinic-secret -o jsonpath='{.data.password}' | base64 -d
+
+
+# === Walkthrough: Die Deployments umstellen ===
+
+cat petclinic-deployment.yaml
+cat petclinic-db-deployment.yaml
+kubectl apply -f petclinic-db-deployment.yaml -f petclinic-deployment.yaml
+kubectl rollout status deployment/petclinic-db
+kubectl rollout status deployment/petclinic
+
+# Alle Werte sind angekommen, obwohl keiner mehr im Deployment steht
+kubectl exec deployment/petclinic -- env | grep -E 'POSTGRES|SPRING'
+
+# Die Datenbank ist wieder leer. Liefert "Find Owners" einen Fehler, die App neu starten:
+kubectl rollout restart deployment/petclinic
+kubectl rollout status deployment/petclinic
+
+
+# === Walkthrough: Journey-Moment: der ganze Stack mit einem Befehl ===
+
+cd ..
+ls petclinic-k8s/
+
+# Das Gegenstück zu docker compose down
+kubectl delete -f petclinic-k8s/
+
+# Nach einigen Sekunden: No resources found in petclinic namespace.
+kubectl get all
+
+# Das Gegenstück zu docker compose up -d
+kubectl apply -f petclinic-k8s/
+kubectl rollout status deployment/petclinic-db
+kubectl rollout status deployment/petclinic
+kubectl get all
+kubectl get configmap,secret
+
+# Im Browser: http://localhost:8080
+
+# Aufgaben 6.1 und 6.2: Lösungen am Ende der Datei
+
+
+# === Lösungen ===
+
+# --- Lösung 6.1 ---
+# Im Kapitel ergänzt du in petclinic-config.yaml unter data die Zeile KURS_TAG: "2"
+# und spielst sie mit kubectl apply -f petclinic-config.yaml ein.
+# Ohne Datei-Änderung geht dasselbe direkt im Cluster:
+kubectl patch configmap petclinic-config --type merge -p '{"data":{"KURS_TAG":"2"}}'
+
+# Findet nichts: laufende Pods bekommen die Änderung nicht mit
+kubectl exec deployment/petclinic -- env | grep KURS_TAG
+
+kubectl rollout restart deployment/petclinic
+kubectl rollout status deployment/petclinic
+
+# Jetzt: KURS_TAG=2
+kubectl exec deployment/petclinic -- env | grep KURS_TAG
+
+# --- Lösung 6.2 ---
+kubectl create secret generic test-secret --from-literal=password=geheim
+kubectl get secret test-secret -o jsonpath='{.data.password}'
+kubectl get secret test-secret -o jsonpath='{.data.password}' | base64 -d
+kubectl delete secret test-secret

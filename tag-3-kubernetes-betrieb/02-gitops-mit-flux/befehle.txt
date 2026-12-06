@@ -1,0 +1,131 @@
+# Kapitel 2: GitOps mit Flux
+#
+# Die Befehle aus dem Kursskript zum Kopieren, in der Reihenfolge des Kapitels.
+# Jede Zeile einzeln in die Konsole kopieren und ausführen. Zeilen mit # sind Kommentare.
+# Die Lösungen zu den Aufgaben stehen am Ende der Datei.
+#
+# Das HelmRelease aus dem Kursskript liegt fertig in diesem Ordner (petclinic.yaml),
+# ebenso die Datei für die Dozenten-Demo Argo CD (argocd-application.yaml).
+# Voraussetzung: ein eigener GitHub-Account und das Helm-Release petclinic aus dem Helm-Kapitel.
+#
+# Den Pfad zu deiner Kopie dieses Repositorys einmal setzen (Beispiel anpassen):
+KURS_REPO=~/docker-kubernetes-schulung
+
+
+# === Walkthrough: Flux installieren und mit GitHub verbinden ===
+
+# In GitHub unter Settings, Developer settings, Personal access tokens einen Token (classic)
+# mit dem Recht repo anlegen. Dann beide Werte setzen (Beispiele ersetzen):
+export GITHUB_USER=dein-github-user
+export GITHUB_TOKEN=dein-token
+
+curl -s https://fluxcd.io/install.sh | sudo bash
+flux --version
+flux check --pre
+
+flux bootstrap github --owner=$GITHUB_USER --repository=petclinic-gitops --branch=main --path=clusters/k3s --personal
+
+kubectl get pods -n flux-system
+flux get sources git
+flux get kustomizations
+
+# Die Arbeitskopie holen, als Passwort fragt Git nach dem Token
+git clone https://github.com/$GITHUB_USER/petclinic-gitops.git ~/petclinic-gitops
+
+# Aufgabe 2.1: Lösung am Ende der Datei
+
+
+# === Walkthrough: Journey-Moment: Petclinic kommt aus Git ===
+
+# Den Chart aus dem Helm-Kapitel und das HelmRelease ins Repository kopieren
+cp -r $KURS_REPO/tag-3-kubernetes-betrieb/01-helm/petclinic-chart ~/petclinic-gitops/
+cp $KURS_REPO/tag-3-kubernetes-betrieb/02-gitops-mit-flux/petclinic.yaml ~/petclinic-gitops/clusters/k3s/petclinic.yaml
+cd ~/petclinic-gitops
+cat clusters/k3s/petclinic.yaml
+
+# Das von Hand installierte Release entfernen, ab jetzt ist Flux zuständig (der PVC bleibt)
+helm uninstall petclinic
+
+git add -A
+git commit -m "Petclinic-Chart und HelmRelease"
+git push origin HEAD
+
+# Nicht eine Minute warten, sondern den Abgleich anstoßen
+flux reconcile kustomization flux-system --with-source
+
+flux get helmreleases -A
+kubectl rollout status deployment/petclinic
+kubectl get pods
+
+# Im Browser: http://petclinic.localhost, die Owner sind immer noch da
+
+
+# === Walkthrough: Ändern per git push ===
+
+# Im Ordner ~/petclinic-gitops: replicaCount von 3 auf 2 (im Editor oder mit diesem Befehl)
+sed -i 's/^    replicaCount: 3$/    replicaCount: 2/' clusters/k3s/petclinic.yaml
+grep replicaCount clusters/k3s/petclinic.yaml
+
+git commit -am "zwei Replicas"
+git push origin HEAD
+flux reconcile kustomization flux-system --with-source
+
+# Nach wenigen Sekunden: 2/2
+kubectl get deployment petclinic
+
+# Gegenprobe von Hand
+kubectl scale deployment/petclinic --replicas=5
+kubectl get deployment petclinic
+
+# Die Drift-Erkennung dreht die Änderung zurück: wieder zwei
+flux reconcile helmrelease petclinic -n petclinic
+kubectl get deployment petclinic
+
+git log --oneline
+flux events -n petclinic
+
+# Aufgabe 2.2: Lösung am Ende der Datei
+
+
+# === Walkthrough: Dozenten-Demo: Argo CD ===
+
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd get pods
+
+cd $KURS_REPO/tag-3-kubernetes-betrieb/02-gitops-mit-flux
+cat argocd-application.yaml
+kubectl apply -f argocd-application.yaml
+kubectl -n argocd get applications
+kubectl -n argocd-demo get pods
+
+# Das Passwort für den Benutzer admin
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
+
+# Weboberfläche: https://localhost:8443 (Zertifikatswarnung bestätigen), Ctrl-C beendet
+kubectl -n argocd port-forward svc/argocd-server 8443:443
+
+# Aufräumen
+kubectl delete -f argocd-application.yaml
+kubectl delete namespace argocd argocd-demo
+
+
+# === Lösungen ===
+
+# --- Lösung 2.1 ---
+cd ~/petclinic-gitops
+ls -R clusters
+cat clusters/k3s/flux-system/gotk-sync.yaml
+kubectl get gitrepository,kustomization -n flux-system
+kubectl get secret flux-system -n flux-system
+
+# --- Lösung 2.2 ---
+kubectl delete service petclinic
+
+# http://petclinic.localhost liefert jetzt einen Fehler (404 oder 503)
+
+# Flux bemerkt die Abweichung spätestens nach einer Minute, hier sofort angestoßen
+flux reconcile helmrelease petclinic -n petclinic
+
+# Der Service ist wieder da, mit neuer Cluster-IP
+kubectl get service petclinic
