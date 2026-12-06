@@ -14,15 +14,34 @@ curl -sfL https://get.k3s.io | sh -
 sudo systemctl status k3s
 
 # Direkt nach der Installation dauert es einige Sekunden, bis der Node erscheint
-sudo kubectl get nodes
+sudo k3s kubectl get nodes
 
-# kubectl, crictl und ctr sind nur Verweise auf die eine Programmdatei k3s
+# crictl und ctr (meist auch kubectl) sind nur Verweise auf die eine Programmdatei k3s
 ls -l /usr/local/bin/
+
+
+# === Walkthrough: kubectl installieren ===
+
+# Kubernetes-Version von k3s (zum Beispiel v1.36.1) und Prozessor-Architektur (amd64 oder arm64)
+KUBECTL_VERSION=$(k3s --version | head -1 | cut -d' ' -f3 | cut -d+ -f1)
+ARCH=$(dpkg --print-architecture)
+echo $KUBECTL_VERSION $ARCH
+
+# Programmdatei und Prüfsumme aus der offiziellen Quelle
+curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
+curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256"
+
+# Muss "kubectl: OK" melden
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+
+sudo install -m 0755 kubectl /usr/local/bin/kubectl
+rm kubectl kubectl.sha256
+kubectl version --client
 
 
 # === Walkthrough: kubectl ohne sudo ===
 
-# Schlägt fehl: permission denied
+# Schlägt fehl: connection to the server localhost:8080 was refused (noch keine kubeconfig)
 kubectl get nodes
 
 mkdir -p ~/.kube
